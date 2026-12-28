@@ -320,26 +320,23 @@ def _digest(file):
 
 def fetch_update(stopped=lambda: False):
     """Download the setup of a newer version. Returns (version, file, fingerprint), or None when this is the newest."""
-    ask = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest",
-                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "ReelSense"})
+    # The normal pages and not GitHub's API, whose hourly limit is shared by everybody behind one internet address
+    pages, folder = f"https://github.com/{REPO}/releases", DATA / "update"
     try:
-        with urllib.request.urlopen(ask, timeout=30) as r:
-            release = json.load(r)
+        with urllib.request.urlopen(f"{pages}/latest", timeout=30) as r:
+            tag = re.fullmatch(re.escape(pages) + r"/tag/v(\d+(?:\.\d+){1,3})", r.geturl())  # where it leads to
     except urllib.error.HTTPError as e:
         if e.code == 404:  # nothing published yet
             return None
         raise
-    version = str(release.get("tag_name") or "").removeprefix("v")
-    folder = DATA / "update"
-    if not re.fullmatch(r"\d+(\.\d+){1,3}", version) or _numbers(version) <= _numbers(VERSION):
+    if not tag or _numbers(tag[1]) <= _numbers(VERSION):
         shutil.rmtree(folder, ignore_errors=True)  # the setup that brought this version
         return None
-    setup = next((a for a in release.get("assets") or [] if a.get("name") == "ReelSense-Setup.exe"), None)
-    if not setup:  # still being published
-        return None
-    url, wanted = setup["browser_download_url"], str(setup.get("digest") or "").removeprefix("sha256:")
-    if not url.startswith(f"https://github.com/{REPO}/releases/download/") or not re.fullmatch(r"[0-9a-f]{64}", wanted):
-        raise RuntimeError("The update has no fingerprint or an unexpected address")
+    version, url = tag[1], f"{pages}/download/v{tag[1]}/ReelSense-Setup.exe"
+    with urllib.request.urlopen(url + ".sha256", timeout=30) as r:
+        wanted = r.read(200).decode("ascii", "replace").strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", wanted):
+        raise RuntimeError("The update has no fingerprint")
     file = folder / f"ReelSense-Setup-{version}.exe"
     if file.exists() and _digest(file) == wanted:
         return version, file, wanted
