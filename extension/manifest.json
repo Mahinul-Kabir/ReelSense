@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ReelSense for chats",
-  "version": "1.9",
+  "version": "1.10",
   "description": "Finds the reels in your Instagram and Messenger chats and puts a Summarize button on reels, for the ReelSense app on this PC.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5L+3SpMc/pgNCV0FN0zb1B0uat1dFiTuaZHoWNDSoeXRyutq547bfeTERjUhjqDUto/BLEatr+QOXRuW1xcVxq4PwRdpaecnWIUh2QmZFTqFsXNrXlo2/C04nsPkVfOY2f2TqbqYHq29d6uOLwhI8Xb7S+8gUTyRQOtFzmeVX74XNwurIM9RQAMNgxvj9OhHYrtVZgf4Cwk9aAk6jhAnbiuGVzdSe2I5c0Tz72mB3hYrE1BOVk2NDRBcJbasmABMyQ1gvxxa8ukMEwLQgacPNfeY0Jgru3w32pH4SIdAFYKZpTN0pJRKjLUFZi6AyeRkUKZeDn1vHGgjhNNDFqtYUQIDAQAB",
   "host_permissions": [

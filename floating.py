@@ -3,9 +3,10 @@ from PySide6.QtCore import QEasingCurve, QRect, QRectF, Qt, QTimer, QVariantAnim
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout
 
+from chat_reader import BUTTON_GAP, BUTTON_SIZE
 from widgets import CLOSE, DARK, GREEN, LIGHT, Floating, icon_button, is_dark, label, paint_logo, style
 
-SIZE, GAP, WIDE = 32, 8, 200
+SIZE, GAP, WIDE = BUTTON_SIZE, BUTTON_GAP, 200
 COLOUR = {"Watch": "yes", "Maybe": "mid", "Skip": "no"}
 BUSY = ("queued", "downloading", "summarizing")
 

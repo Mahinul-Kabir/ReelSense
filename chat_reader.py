@@ -24,9 +24,10 @@ APPS = {"whatsapp.exe": "WhatsApp", "whatsapp.root.exe": "WhatsApp", "telegram.e
 FB_POPUP = "Messenger pop-up"  # small chat windows on other Facebook pages
 MAX_LINKS = 30  # newest links per scan
 
-NAME, VALUE, CONTROL_TYPE, ELEMENT_ID, CLASS = 30005, 30045, 30003, 30011, 30012
+NAME, VALUE, CONTROL_TYPE, ELEMENT_ID, CLASS, BOX = 30005, 30045, 30003, 30011, 30012, 30001
 LINK, DOCUMENT, EDIT, TEXT, BUTTON = 50005, 50030, 50004, 50020, 50000
-GROUP, GRID, ROW, LIST_ITEM = 50026, 50028, 50029, 50007
+GROUP, GRID, ROW, LIST_ITEM, IMAGE = 50026, 50028, 50029, 50007, 50006
+BUTTON_SIZE, BUTTON_GAP = 32, 8
 DESCENDANTS = 4
 
 user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
@@ -195,12 +196,18 @@ class Scanner:
         self.full = self._request(NAME, VALUE, CONTROL_TYPE, ELEMENT_ID, CLASS)
         self.full.TreeFilter = self.uia.RawViewCondition  # some times are only in the detailed view
         self.site_check, self.last = site_check, {}
+        self.boxes = self._request(BOX)
+        self.boxes.TreeFilter = self.uia.RawViewCondition
+        self.cleared = {}  # address -> (box of its link, the same with room for the button)
         self.spots, self.aside, self.frame = [], None, None  # link elements of the last scan, see places()
         cond = self.uia.CreatePropertyCondition
         self.all = self.uia.CreateTrueCondition()
         self.is_doc = cond(CONTROL_TYPE, DOCUMENT)
         self.is_grid = cond(CONTROL_TYPE, GRID)
         self.is_link = cond(CONTROL_TYPE, LINK)
+        self.is_shown = self.uia.CreateOrCondition(
+            self.uia.CreateOrCondition(cond(CONTROL_TYPE, TEXT), cond(CONTROL_TYPE, BUTTON)),
+            self.uia.CreateOrCondition(cond(CONTROL_TYPE, LINK), cond(CONTROL_TYPE, IMAGE)))
         self.is_telegram_chat = self.uia.CreateOrCondition(cond(CLASS, "class HistoryView::ListWidget"),
                                                            cond(CLASS, "class HistoryInner"))
         # Desktop apps expose links in many element types, so look at everything except text boxes:
@@ -336,7 +343,7 @@ class Scanner:
                 a = last[1]
                 last[1] = min(a[0], box[0]), min(a[1], box[1]), max(a[2], box[2]), max(a[3], box[3])
             else:
-                out.append([url, box])
+                out.append([url, box, e])
         shown = {o[0] for o in out}
         for url, e in self.spots:  # the address is scrolled away, but the preview below it may still be in view
             if url in urls and url not in shown:
@@ -346,23 +353,68 @@ class Scanner:
                     continue
                 if box:
                     shown.add(url)
-                    out.append([url, box])
-        return [tuple(o) for o in out], area
+                    out.append([url, box, e])
+        return [(url, self._clear(hwnd, url, e, box, area)) for url, box, e in out], area
+
+    def _clear(self, hwnd, url, e, box, area):
+        """The box, made wider until the button beside it (see floating.arrange) hides nothing such as the time."""
+        before = self.cleared.get(url)
+        if before and before[0] == (box, area):
+            return before[1]
+        try:
+            wide = self._widened(hwnd, e, box, area)
+        except Exception:  # the message is gone
+            return box
+        if len(self.cleared) > 200:
+            self.cleared.clear()
+        self.cleared[url] = (box, area), wide
+        return wide
+
+    def _widened(self, hwnd, e, box, area):
+        message = self._message_of(e)
+        if not message:
+            return box
+        scale = user32.GetDpiForWindow(wt.HWND(hwnd)) / 96 or 1
+        size, gap, step = round(BUTTON_SIZE * scale), round(BUTTON_GAP * scale), round(6 * scale)
+        left, top, right, bottom = box
+        y = top - 4 if bottom - top > 2 * size else top + (bottom - top - size) // 2
+        y = min(max(y, area[1] + 2), area[3] - size - 2)
+        found, taken = message.FindAllBuildCache(DESCENDANTS, self.is_shown, self.boxes), []
+        for i in range(found.Length):
+            r = found.GetElement(i).CachedBoundingRectangle
+            if r.right - r.left > 3 and r.top < y + size and r.bottom > y:
+                taken.append((r.left, r.right))
+
+        def free(x):
+            return not any(a < x + size + 2 and b > x - 6 for a, b in taken)
+        for x in range(right + 1 + gap, min(right + 200, area[2] - size - 4), step):
+            if free(x):
+                return left, top, x - gap - 1, bottom
+        for x in range(left - gap - size, max(left - 200, area[0] + 4), -step):
+            if free(x):
+                return x + gap + size, top, max(right, area[2] - size), bottom  # no room on the right
+        return box
+
+    def _message_of(self, e):
+        """The element of the whole message that holds e, or None."""
+        walker = self.uia.RawViewWalker
+        for n in range(40):
+            if not e:
+                return None
+            if self._is_message(e) or n == 0 and e.CurrentControlType == LIST_ITEM:  # Telegram: the message itself
+                return e
+            e = walker.GetParentElement(e)
+        return None
 
     def _rest_of_message(self, hwnd, e, area):
         """A box on the first visible line of the message that holds the link e, or None."""
-        link, walker = self._box(e), self.uia.RawViewWalker
+        link = self._box(e)
         if link[3] < area[1] - 2000 or link[1] > area[3] or link[2] - link[0] < 8:
             return None
-        for n in range(40):
-            if self._is_message(e) or n == 0 and e.CurrentControlType == LIST_ITEM:  # Telegram: the message itself
-                break
-            e = walker.GetParentElement(e)
-            if not e:
-                return None
-        else:
+        message = self._message_of(e)
+        if not message:
             return None
-        whole = self._box(e)
+        whole = self._box(message)
         x = min(max(link[0], whole[0], area[0]) + 24, whole[2] - 4)
         for y in range(max(whole[1], area[1]) + 6, min(whole[3], area[3]) - 40, 24):
             if user32.GetAncestor(user32.WindowFromPoint(wt.POINT(x, y)), 2) != hwnd:

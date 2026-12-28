@@ -61,6 +61,7 @@ class App(QObject):
     links_placed = Signal(object, object)  # where the links of the open chat are on the screen
     page_asked = Signal(str)  # address of a reel whose button was clicked in the browser
     looked_up = Signal(str, str, object)  # address, chat, details (None: no answer from the site)
+    judged = Signal(str, object)  # address and whether it is a video (None: no answer from the site)
     updated = Signal(str)
     update_found = Signal(object, str)  # (version, file, fingerprint) or None, and a text for the settings page
 
@@ -88,6 +89,8 @@ class App(QObject):
         self.closing, self.refreshed, self.refresh_lock = threading.Event(), 0, threading.Lock()
         self.failed_looks, self.last_copy, self.own_copy = {}, ("", 0), ""
         self.looked_up.connect(self._looked_up)
+        self.videos, self.asked_about, self.last_places = {}, {}, ([], (0, 0, 0, 0))  # for the buttons in chats
+        self.judged.connect(self._judged)
         self.page_asked.connect(self._summarize_from_page)
         self.previews, self.worker = ThreadPoolExecutor(3), ThreadPoolExecutor(2)
         self.watcher = chat_reader.ChatWatcher(self.chat_seen.emit, on_places=self.links_placed.emit)
@@ -312,6 +315,8 @@ class App(QObject):
             self.card.render_list()
         if chat and not self.watcher.paused:
             self.from_extension[chat] = (time.monotonic(), links)
+            if chat == self.chat and any(b.isVisible() for b in self.buttons.values()):
+                self.on_places(*self.last_places)  # the page shows its own buttons
             self.add_links(links, chat)
 
     def on_ask(self, ask, url):
@@ -383,10 +388,10 @@ class App(QObject):
                     return QRect(round(g.x() + (left - g.x()) / k), round(g.y() + (top - g.y()) / k),
                                  round((right - left) / k), round((bottom - top) / k))
             return QRect()
+        self.last_places = places, area
         if not self.settings["page_button"] or self._extension_reads(self.chat):  # then the page has its own buttons
             places = []
-        places = [(url, on_screen(box)) for url, box in places
-                  if self._same_reel(url) or not core.may_be_photo(url)]
+        places = [(url, on_screen(box)) for url, box in places if self._is_video(url)]
         room, count, wanted = on_screen(area), {}, {}
         for url, spot, leftwards in floating.arrange([p for p in places if not p[1].isEmpty()], room):
             count[url] = count.get(url, 0) + 1
@@ -404,6 +409,32 @@ class App(QObject):
             b.set_state(self._state(b.url))
             b.put(spot, leftwards)
         self._refresh_bubble()
+
+    def _is_video(self, url):
+        """Whether to put a button next to this link. Also for reels that were removed or that the user sent."""
+        if self._same_reel(url) or not core.may_be_photo(url):
+            return True
+        if url not in self.videos and self.asked_about.get(url, 0) < 3:
+            self.asked_about[url] = self.asked_about.get(url, 0) + 1
+            self.videos[url] = None  # being looked up
+            self.previews.submit(self._judge, url, dict(self.settings))
+        return bool(self.videos.get(url))
+
+    def _judge(self, url, settings):
+        try:
+            self.judged.emit(url, bool(core.preview(url, settings)))
+        except core.Offline:
+            self.judged.emit(url, None)
+        except Exception:
+            self.judged.emit(url, False)
+
+    def _judged(self, url, video):
+        if video is None:
+            self.videos.pop(url, None)
+            return
+        self.videos[url] = video
+        if video:
+            self.on_places(*self.last_places)
 
     def _button_clicked(self, b):
         state = self._state(b.url)

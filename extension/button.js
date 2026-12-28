@@ -144,10 +144,12 @@
 
   // Whether something that is not part of the reel, such as a side panel, lies where the button would go.
   function covered(v, r, x, y) {
+    const message = r.small === undefined ? v : v.closest('[aria-label^="At "], [role=row], [role=gridcell]') || v;
     for (const [dx, dy] of [[4, 20], [36, 20], [20, 4], [20, 36]]) {
       for (const top of document.elementsFromPoint(x + dx, y + dy)) { // from the front to the back
         if (top === layer) continue;
         if (top.contains(v)) break; // what follows lies behind the video
+        if (message.contains(top)) continue; // part of the same chat message
         for (let e = top; e && !e.contains(v); e = e.parentElement) {
           const b = e.getBoundingClientRect(), look = getComputedStyle(e);
           const inside = b.left > r.left - 8 && b.top > r.top - 8 && b.right < r.right + 8 && b.bottom < r.bottom + 8;
