@@ -50,6 +50,8 @@ websites that Chrome or Edge installed as an app.
 4. Open Instagram or Messenger. **Settings** in ReelSense then says "Extension connected".
 
 ## Privacy
+The full text is in [PRIVACY.md](PRIVACY.md).
+
 - ReelSense has no account, no server of its own, and no tracking.
 - It reads the chat window in front of you only to find video links, with who sent them and when. It does not save or send your messages.
 - It also notices video links you copy. You can turn this off in Settings.
@@ -101,6 +103,7 @@ The last line starts ReelSense. To make `dist\ReelSense-Setup.exe`:
 | `chat_reader.py` | Reads reel links from the open chat window, and where they are on the screen |
 | `floating.py` | The button next to reel links in chat apps, and its summary bubble |
 | `bridge.py`, `extension/` | The browser extension and its connection to the app |
+| `store/` | Builds the extension package for the Chrome Web Store, and the text of its page |
 | `installer/` | Builds `ReelSense.exe`, the setup and the uninstaller |
 
 To publish a new version, change `VERSION` in `core.py` and push a tag with the same number, such as `v3.4`. GitHub then
