@@ -146,6 +146,25 @@ def moment(clock, day):
     return at.timestamp(), bool(day)
 
 
+def read_moment(text):
+    """moment() of a text such as "Wednesday 3:07am", "3:07am" or "December 20, 2026, 3:07 PM"."""
+    m = re.fullmatch(r"(.*?)[\s,]*(?:\bat\s+)?(\d{1,2}[:.]\d{2}(?:\s*[ap]\.?\s?m\.?)?)", " ".join(text.split()), re.I)
+    if not m:
+        return 0, True
+    day, today = None, dt.date.today()
+    if m[1]:
+        day = read_day(m[1]) or read_day(f"{m[1]}, {today.year}")
+        if day and day > today:  # "December 30" without a year, read in January
+            day = read_day(f"{m[1]}, {today.year - 1}")
+        if not day:  # better no time than a wrong one
+            return 0, True
+    return moment(read_clock(m[2]), day)
+
+
+# How Messenger describes a message: "At Wednesday 3:07am, Alex: the message"
+_LABEL = re.compile(r"At (.{0,40}?\d{1,2}[:.]\d{2}(?:\s*[ap]\.?\s?m\.?)?), (.{1,80}?): ", re.I)
+
+
 def newest_last(shared):
     """One entry per link, in the order of the chat; a link sent twice counts where it was sent last."""
     out = {}
@@ -243,7 +262,7 @@ class Scanner:
         return None
 
     def _page(self, page, name, condition):
-        if name not in ("WhatsApp", "Discord"):
+        if name not in ("WhatsApp", "Discord", "Messenger"):
             return self._links(page, condition)
         # A full reading takes long, so first look at the links alone: mostly nothing has changed.
         links, self.frame = [], page
@@ -254,7 +273,7 @@ class Scanner:
             self._spot(e, value, text)
         before, found, when = self.last.get(name, (None, [], 0))
         if links != before or time.monotonic() - when > 30:
-            found = self._whatsapp(page) if name == "WhatsApp" else self._discord(page)
+            found = {"WhatsApp": self._whatsapp, "Discord": self._discord, "Messenger": self._messenger}[name](page)
             if found is None:
                 found = self._links(page, condition)
             self.last[name] = (links, found, time.monotonic())
@@ -398,6 +417,22 @@ class Scanner:
             elif inside and kind == LINK:
                 out += [Shared(link, sender, sent) for link in self._targets(e, name)]
         return newest_last(out) if any_message else None
+
+    def _messenger(self, page):
+        """None if this page has no message list, or is in another language."""
+        out, inside, sender, sent, sure = [], False, "", 0, True
+        for e, kind, name in self._elements(page):
+            if name.lower().startswith("messages in conversation"):
+                inside = True  # the list of chats before it shows links of other chats
+            elif not inside:
+                continue
+            elif kind == EDIT:
+                break
+            elif kind == GROUP and (m := _LABEL.match(name + " ")):
+                sender, (sent, sure) = m[2].strip(), read_moment(m[1])
+            elif kind == LINK:
+                out += [Shared(link, sender, sent, sure) for link in self._targets(e, name)]
+        return newest_last(out) if inside else None
 
     def _telegram(self, root):
         chat = root.FindFirst(DESCENDANTS, self.is_telegram_chat)

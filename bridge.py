@@ -5,7 +5,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import core
-from chat_reader import newest_last
+from chat_reader import newest_last, read_moment
 
 PORT = 47653
 ORIGIN = "chrome-extension://bbgnhnbompdhkmjnfhlfehohljpkjjfk"  # fixed by "key" in extension/manifest.json
@@ -24,11 +24,14 @@ def _shared(entry):
     """What the extension found, as Shared. Version 1.3 and older only sends the link."""
     if not isinstance(entry, dict):
         entry = {"url": entry}
-    sent = entry.get("at")
+    sent, sure = entry.get("at"), True
     if not isinstance(sent, (int, float)) or not 1.2e12 < sent < (time.time() + 86400) * 1000:
         sent = 0
+    if not sent and entry.get("when"):  # Messenger only has the time as text
+        seconds, sure = read_moment(str(entry["when"])[:60])
+        sent = seconds * 1000
     sender = " ".join(str(entry.get("by") or "").split())[:60]
-    return [core.Shared(url, sender, sent / 1000) for url in core.extract_links(str(entry.get("url") or ""))]
+    return [core.Shared(url, sender, sent / 1000, sure) for url in core.extract_links(str(entry.get("url") or ""))]
 
 
 def start(on_links, port=PORT, on_ask=lambda ask, url: None):

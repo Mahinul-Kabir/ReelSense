@@ -26,7 +26,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 NAME = "ReelSense"  # of the folders and registry entries, and to notice a copy that is already running
-VERSION = "3.3"
+VERSION = "3.4"
 REPO = "Mahinul-Kabir/ReelSense"  # where new versions are published
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / NAME

@@ -11,10 +11,10 @@
     "threads\\.(?:com|net)/(?:@[\\w.-]+/post|t)/",
   ].join("|") + ")[^\\s\"<>]+", "g");
 
-  function collect(text, out, by = "", at = 0) { // out: link -> who sent it and when
+  function collect(text, out, by = "", at = 0, when = "") { // out: link -> who sent it and when
     if (typeof text !== "string" || text.length > 20000) return;
     if (text.includes("%2F")) { try { text = decodeURIComponent(text); } catch { /* not encoded */ } }
-    for (const [link] of text.matchAll(REEL)) { out.delete(link); out.set(link, { by, at }); } // newest last
+    for (const [link] of text.matchAll(REEL)) { out.delete(link); out.set(link, { by, at, when }); } // newest last
   }
 
   // Instagram draws shared reels as cards without links, but keeps each card's address (target_url)
@@ -67,12 +67,17 @@
     return true;
   }
 
-  // Messenger uses real links, both on its full page and in pop-up chats.
+  // Messenger uses real links, both on its full page and in pop-up chats. It describes each message as
+  // "At Wednesday 3:07am, Alex: the message", of which only the time and the name are used.
+  const LABEL = /^At (.{0,40}?\d{1,2}[:.]\d{2}(?:\s*[ap]\.?\s?m\.?)?), (.{1,80}?):(?:\s|$)/i;
   function messenger(out) {
     let areas = [...document.querySelectorAll('[aria-label^="Messages in conversation" i]')];
     const fullPage = location.hostname.endsWith("messenger.com") || location.pathname.startsWith("/messages");
     if (!areas.length && fullPage) areas = [...document.querySelectorAll("[role=main]")]; // other languages
-    for (const area of areas) for (const a of area.querySelectorAll("a[href]")) collect(a.href, out);
+    for (const area of areas) for (const a of area.querySelectorAll("a[href]")) {
+      const m = LABEL.exec(a.closest('[aria-label^="At "]')?.getAttribute("aria-label") || "");
+      collect(a.href, out, m?.[2], 0, m?.[1]);
+    }
     return areas.length > 0;
   }
 
