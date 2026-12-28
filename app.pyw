@@ -86,7 +86,7 @@ class App(QObject):
         self.update, self.told = None, ""  # a newer version that is ready to install
         self.update_found.connect(self._update_found)
         self.closing, self.refreshed, self.refresh_lock = threading.Event(), 0, threading.Lock()
-        self.failed_looks, self.last_copy = {}, ("", 0)
+        self.failed_looks, self.last_copy, self.own_copy = {}, ("", 0), ""
         self.looked_up.connect(self._looked_up)
         self.page_asked.connect(self._summarize_from_page)
         self.previews, self.worker = ThreadPoolExecutor(3), ThreadPoolExecutor(2)
@@ -128,7 +128,6 @@ class App(QObject):
                 logging.warning("Port %s is taken, so the browser extension cannot connect", bridge.PORT)
             clip = QGuiApplication.clipboard()
             clip.dataChanged.connect(self._copied)
-            self.own_copy = ""
             self.timer = QTimer(self, interval=120, timeout=self.follow)
             self.timer.start()
             self.follow()
@@ -252,7 +251,7 @@ class App(QObject):
         pause = 20  # let Windows finish signing in first
         while not self.closing.wait(pause):
             pause = 6 * 3600
-            if self.settings["updates"] and not self.update:
+            if self.settings["updates"]:  # also when one is waiting, as there may be a newer one by now
                 self.look_for_update()
 
     def look_for_update(self):
@@ -472,7 +471,7 @@ class App(QObject):
                 at = min(at, s.sent)
             it = here.get(s.url)
             if it:
-                if it.get("sent") and it["chat"] != chat:  # also shared in another chat: keep the first one
+                if it["chat"] != chat and (it.get("sent") or chat == "Copied"):  # keep the chat it was found in
                     above = min(above, at)
                     continue
                 better = {k: v for k, v in {**facts, "chat": chat}.items() if it.get(k) != v}
@@ -762,10 +761,10 @@ class App(QObject):
             it["opened"] = True
             self.changed()
 
-    def copy_link(self, url):
-        self.own_copy = url
-        QGuiApplication.clipboard().setText(url)
-        self.card.show_toast("Link copied")
+    def copy(self, text, said):
+        self.own_copy = text  # not a link the user found somewhere
+        QGuiApplication.clipboard().setText(text)
+        self.card.show_toast(said)
 
     def rate(self, it, value):
         """Thumbs up or down; the last few are given to the AI as examples of the user's taste."""

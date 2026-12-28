@@ -26,7 +26,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 NAME = "ReelSense"  # of the folders and registry entries, and to notice a copy that is already running
-VERSION = "3.4"
+VERSION = "3.5"
 REPO = "Mahinul-Kabir/ReelSense"  # where new versions are published
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / NAME
@@ -421,6 +421,9 @@ def _problem(e):
     if says(r"empty media response|no video found|\bprivate\b|HTTP Error 404|no longer available"):
         return RuntimeError("This reel was removed, or only its followers can see it. If you can open it in Firefox, "
                             "turn on the Firefox sign-in in Settings.")
+    if says(r"age.restricted|confirm your age"):
+        return RuntimeError("This reel has an age limit, so it needs a login. If you can open it in Firefox, turn on the "
+                            "Firefox sign-in in Settings.")
     if says(r"requires authentication|authentication is required|--cookies|log ?in|registered users"):
         return RuntimeError("This reel needs a login. If you can open it in Firefox, turn on the Firefox sign-in in "
                             "Settings.")
@@ -585,7 +588,7 @@ def fetch_thumb(url, item_id):
         (DATA / "thumbs").mkdir(parents=True, exist_ok=True)
         thumb_path(item_id).write_bytes(data)
         return True
-    except (OSError, ValueError):
+    except Exception:  # whatever is wrong with the picture, the reel itself is fine
         return False
 
 

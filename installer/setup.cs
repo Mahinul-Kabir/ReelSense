@@ -182,8 +182,7 @@ static class Setup
         Protected("install", dir, p => tell(2 + p * 88 / 100, "Copying files"));
         tell(92, "Checking");
         string exe = Path.Combine(dir, "ReelSense.exe");
-        using (var p = Process.Start(new ProcessStartInfo(exe, "--check") { UseShellExecute = false }))
-            if (!p.WaitForExit(90000) || p.ExitCode != 0) throw new Exception("The installed app did not start. Windows may have blocked it.");
+        Try(exe);
         tell(96, "Finishing");
         if (old != null) Adopt(old);
         Shortcut(Menu, exe);
@@ -192,6 +191,24 @@ static class Setup
             if (autostart) k.SetValue(App, "\"" + exe + "\""); else k.DeleteValue(App, false);
         tell(100, "Done");
         return exe;
+    }
+
+    /// Start the new copy to see whether everything loads. More than once, as Windows may still be scanning its files.
+    static void Try(string exe)
+    {
+        string why = "";
+        for (int i = 0; i < 3; i++)
+        {
+            if (i > 0) Thread.Sleep(3000);
+            using (var p = Process.Start(new ProcessStartInfo(exe, "--check") { UseShellExecute = false, RedirectStandardError = true }))
+            {
+                var said = p.StandardError.ReadToEndAsync();
+                if (!p.WaitForExit(60000)) { why += "No answer\n"; try { p.Kill(); } catch (Exception) { } continue; }
+                if (p.ExitCode == 0) return;
+                why += "Exit code " + p.ExitCode + ": " + (said.Wait(2000) ? said.Result.Trim() : "") + "\n";
+            }
+        }
+        throw new Exception("The installed app did not start. Windows may have blocked it.", new Exception(why)); // the reason is for the log
     }
 
     /// The folder of a copy that ran from its source folder (before 3.0), or null.

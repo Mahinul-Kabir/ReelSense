@@ -56,7 +56,8 @@ static class Launcher
         }
         catch (Exception e)
         {
-            if (!args.Contains("--check"))
+            if (args.Contains("--check")) Console.Error.WriteLine(e); // the setup puts it in its log
+            else
                 MessageBox(IntPtr.Zero, "ReelSense could not start. " + (installed ? "Run its setup file again to repair it."
                     : "Its source folder is not complete.") + "\n\n" + e.Message, "ReelSense", 0x10);
             return 1;

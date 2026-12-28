@@ -124,12 +124,13 @@ class ReelCard(QFrame):
             row.addWidget(self.check, 0, Qt.AlignTop)
 
     def _menu(self, at):
-        it, copy = self.it, QGuiApplication.clipboard().setText
+        it, copy = self.it, self.app.copy
         m = QMenu(self)
         if it["status"] == "done":
-            m.addAction("Copy summary", lambda: copy(f"{it['title']}\n{it['summary']}\n{it['url']}"))
+            m.addAction("Copy summary", lambda: copy(f"{it['title']}\n{it['summary']}\n{it['url']}",
+                                                    "Summary copied"))
             m.addAction("Summarize again", lambda: self.app.start([it]))
-        m.addAction("Copy link", lambda: self.app.copy_link(it["url"]))
+        m.addAction("Copy link", lambda: copy(it["url"], "Link copied"))
         m.addSeparator()
         m.addAction("Remove", lambda: self.app.remove(it["id"]))
         m.popup(at.mapToGlobal(at.rect().bottomLeft()))
@@ -572,7 +573,7 @@ class SideCard(Floating):
         self.go.setEnabled(n > 0)
         self.go.setText(f"Summarize {plural(n, 'reel')}" if n else "Summarize")
         if self.tab == "new":
-            can = [i for i in self.matching if i["status"] in WAITING]
+            can = self._pickable()
             self.side.setText("Unpick all" if can and all(i["picked"] for i in can) else "Pick all")
             self.side.setVisible(bool(can))
         else:
@@ -583,8 +584,13 @@ class SideCard(Floating):
             self.stats.setText(f"{good} worth watching" + (f", about {saved} min saved" if saved else "")
                                if done else "")
 
-    def _side_action(self):
+    def _pickable(self):
+        """What "Pick all" picks: not the links that could not be looked up, unless there is nothing else."""
         can = [i for i in self.matching if i["status"] in WAITING]
+        return [i for i in can if i["title"] or not i.get("note")] or can
+
+    def _side_action(self):
+        can = self._pickable()
         on = not all(i["picked"] for i in can)
         for i in can:
             i["picked"] = on
