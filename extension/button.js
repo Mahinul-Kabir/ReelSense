@@ -11,6 +11,7 @@
     "youtube.com": [/^(?:https:\/\/www\.youtube\.com)?\/shorts\/([\w-]{5,})/, (id) => `https://www.youtube.com/shorts/${id}/`],
     "tiktok.com": [/^(?:https:\/\/www\.tiktok\.com)?\/@[\w.-]*\/video\/(\d+)/, (id) => `https://www.tiktok.com/@i/video/${id}/`],
     "threads.com": [/^(?:https:\/\/www\.threads\.com)?\/@[\w.-]+\/post\/([\w-]{5,})/, (id) => `https://www.threads.com/t/${id}/`],
+    "messenger.com": [/(?!)/], // only reels in chats
   }[host];
   if (!SITE) return;
   const address = (path) => { const m = SITE[0].exec(path || ""); return m && SITE[1](m[1]); };
@@ -158,6 +159,26 @@
     return false;
   }
 
+  // Reels in an open chat, which page.js marks. A chat scrolls inside its own frame, so cut off what sticks out.
+  function chatReels() {
+    const out = new Map();
+    for (const e of document.querySelectorAll("[data-reelsense]")) {
+      const whole = e.getBoundingClientRect();
+      let { left, top, right, bottom } = whole;
+      if (!whole.width || !whole.height || bottom < 0 || top > innerHeight) continue;
+      for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+        if (getComputedStyle(p).overflowY === "visible") continue;
+        const b = p.getBoundingClientRect();
+        left = Math.max(left, b.left); top = Math.max(top, b.top);
+        right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom);
+      }
+      const small = whole.height < 100;
+      if (right - left < 20 || bottom - Math.max(top, 0) < (small ? whole.height * 0.7 : 60)) continue;
+      out.set(e.dataset.reelsense, { left, top, right, bottom, width: right - left, height: bottom - top, video: e, small });
+    }
+    return out;
+  }
+
   function reels() {
     const videos = [];
     for (const v of document.querySelectorAll("video")) {
@@ -166,7 +187,7 @@
       if (r.width >= 180 && r.height >= (host === "threads.com" ? 140 : 240) && seen >= r.width * r.height * 0.5) videos.push([seen, v, r]);
     }
     videos.sort((a, b) => b[0] - a[0]);
-    const here = address(location.pathname), out = new Map();
+    const here = address(location.pathname), out = chatReels();
     videos.slice(0, 4).forEach(([, v, r], n) => {
       // On Threads the largest video may belong to a reply, so there the address next to it counts first
       const url = host === "threads.com" ? addressNear(v) || (n === 0 && here) : (n === 0 && here) || addressNear(v);
@@ -185,8 +206,9 @@
       let s = spots.get(url);
       if (!s) spots.set(url, s = spotFor(url));
       const wide = s.panel ? 330 : 60;
-      const x = Math.max(8, Math.min(r.left + 10, innerWidth - wide));
-      const y = Math.max(8, Math.min(Math.max(r.top, 0) + Math.min(r.height * 0.22, 130), innerHeight - (s.panel ? 330 : 50)));
+      const x = Math.max(8, Math.min(r.small ? r.right + 8 : r.left + 10, innerWidth - wide));
+      const down = r.small ? r.height / 2 - 20 : Math.min(r.height * 0.22, 130);
+      const y = Math.max(8, Math.min(Math.max(r.top, 0) + down, innerHeight - (s.panel ? 330 : 50)));
       s.box.style.left = x + "px";
       s.box.style.top = y + "px";
       s.hidden = covered(r.video, r, x, y);
@@ -215,7 +237,7 @@
       return;
     }
     if (document.visibilityState !== "visible") return;
-    if (Date.now() - checked > (on ? 30000 : 5000) && document.querySelector("video")) check();
+    if (Date.now() - checked > (on ? 30000 : 5000) && document.querySelector("video, [data-reelsense]")) check();
     soon();
   }, 400);
   addEventListener("scroll", soon, true);

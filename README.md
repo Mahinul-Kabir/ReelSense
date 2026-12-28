@@ -11,7 +11,7 @@ pick. Each gets a short summary, a score from 1 to 10 and a verdict: Watch, Mayb
 
 ## What it does
 - **Finds reels by itself** in Discord, WhatsApp, Telegram, Instagram and Messenger. No copying and pasting.
-- **Shows who sent each reel and when**, newest first.
+- **Shows who sent each reel and when**, newest first. Reels you sent yourself are left out; you can change this in Settings.
 - **Watches the picture and listens to the sound**, and reads the caption too.
 - **Learns your taste** from topics you pick and from your thumbs up and down.
 - **Adds a Summarize button** to reels on Instagram, Facebook, YouTube Shorts, TikTok and Threads, and next to reel links in chat apps.

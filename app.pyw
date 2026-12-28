@@ -352,9 +352,12 @@ class App(QObject):
     def _summarize_from_page(self, url):
         it = self._same_reel(url)
         if not it:
-            s = self.here.get(url)  # clicked in a chat app, so the sender may be known
+            s, chat = self.here.get(url), self.chat  # clicked in a chat, so the sender may be known
+            for name, (at, links) in self.from_extension.items():
+                if not s and time.monotonic() - at < 8:
+                    s, chat = next((x for x in links if x.url == url), None), name
             facts = {"from": s.sender, "sent": round(s.sent), "day_known": s.day_known} if s else {}
-            it = self._new_item(url, self.chat if s else "Browser", {"at": time.time(), **facts})
+            it = self._new_item(url, chat if s else "Browser", {"at": time.time(), **facts})
             if url not in self.seen:
                 self.seen.append(url)
                 core.save_json("seen.json", self.seen[-5000:])
@@ -380,7 +383,7 @@ class App(QObject):
                     return QRect(round(g.x() + (left - g.x()) / k), round(g.y() + (top - g.y()) / k),
                                  round((right - left) / k), round((bottom - top) / k))
             return QRect()
-        if not self.settings["page_button"]:
+        if not self.settings["page_button"] or self._extension_reads(self.chat):  # then the page has its own buttons
             places = []
         places = [(url, on_screen(box)) for url, box in places
                   if self._same_reel(url) or not core.may_be_photo(url)]
@@ -435,11 +438,21 @@ class App(QObject):
                 for b in self.buttons.values()):
             self.bubble.shut()
 
+    def _extension_reads(self, name):
+        """Whether the browser extension is reading the chat in front right now."""
+        return (time.monotonic() - self.from_extension.get(name, (-99, []))[0] < 8 and self.target
+                and chat_reader.exe_name(chat_reader.window_pid(self.target)) in chat_reader.BROWSERS)
+
     def on_chat(self, hwnd, name, links):
+        self.target = hwnd
+        if name == "Instagram" and self.extension_ok():
+            links = []  # only the extension knows who sent what there; a reel opened from the chat has a link too
+        if self._extension_reads(name):
+            extra = {s.url: s for s in self.from_extension[name][1]}
+            links = [s if s.sender else extra.get(s.url, s) for s in links]
+            here = {s.url for s in links}
+            links += [s for s in extra.values() if s.url not in here]
         self.here = {s.url: s for s in links}
-        when, extra = self.from_extension.get(name, (0, []))
-        if extra and time.monotonic() - when < 8:
-            links = links + [x for x in extra if x.url not in {s.url for s in links}]
         renamed = (name, len(links)) != (self.chat, self.chat_links)
         self.target, self.chat, self.chat_links = hwnd, name, len(links)
         if not self.add_links(links, name) and renamed:
@@ -462,8 +475,15 @@ class App(QObject):
         new, looking, learned = [], False, False
         above = time.time()  # the moment of the message below the current one
         for s in reversed(links):
-            if s.sender == "You" and self.settings["skip_mine"] and s.url not in here:
-                continue
+            if s.sender == "You" and self.settings["skip_mine"]:
+                it = here.get(s.url)
+                if not it:
+                    continue
+                if it["status"] == "new" and not it["picked"] and it["chat"] == chat and it.get("from", "") in ("", "You"):
+                    self.items.remove(it)  # listed before it was clear who sent it
+                    self.seen = [u for u in self.seen if u != s.url]  # a friend may still send it
+                    learned = True
+                    continue
             facts = {"from": s.sender, "sent": round(s.sent), "day_known": s.day_known} if s.sent else \
                 {"from": s.sender} if s.sender else {}
             at = above - 0.001  # several reels can have the same minute

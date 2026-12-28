@@ -26,7 +26,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 NAME = "ReelSense"  # of the folders and registry entries, and to notice a copy that is already running
-VERSION = "3.5"
+VERSION = "3.6"
 REPO = "Mahinul-Kabir/ReelSense"  # where new versions are published
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / NAME
@@ -210,7 +210,7 @@ def save_json(name, value):
 
 
 DEFAULTS = {"interests": "", "topics": [], "ratings": [], "language": "English", "keep_videos": False,
-            "cookies": "none", "clipboard": True, "auto": False, "skip_mine": False, "page_button": True, "theme": "system",
+            "cookies": "none", "clipboard": True, "auto": False, "skip_mine": True, "page_button": True, "theme": "system",
             "updates": True}
 
 

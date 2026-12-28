@@ -166,9 +166,12 @@ _LABEL = re.compile(r"At (.{0,40}?\d{1,2}[:.]\d{2}(?:\s*[ap]\.?\s?m\.?)?), (.{1,
 
 
 def newest_last(shared):
-    """One entry per link, in the order of the chat; a link sent twice counts where it was sent last."""
+    """One entry per link, in the order of the chat; a link sent twice counts where it was sent last, except
+    that sending a friend's reel back does not make it the user's own."""
     out = {}
     for s in shared:
+        if s.sender == "You" and out.get(s.url, s).sender not in ("You", ""):
+            continue
         out.pop(s.url, None)
         out[s.url] = s
     return list(out.values())[-MAX_LINKS:]
@@ -334,7 +337,47 @@ class Scanner:
                 last[1] = min(a[0], box[0]), min(a[1], box[1]), max(a[2], box[2]), max(a[3], box[3])
             else:
                 out.append([url, box])
+        shown = {o[0] for o in out}
+        for url, e in self.spots:  # the address is scrolled away, but the preview below it may still be in view
+            if url in urls and url not in shown:
+                try:
+                    box = self._rest_of_message(hwnd, e, area)
+                except Exception:
+                    continue
+                if box:
+                    shown.add(url)
+                    out.append([url, box])
         return [tuple(o) for o in out], area
+
+    def _rest_of_message(self, hwnd, e, area):
+        """A box on the first visible line of the message that holds the link e, or None."""
+        link, walker = self._box(e), self.uia.RawViewWalker
+        if link[3] < area[1] - 2000 or link[1] > area[3] or link[2] - link[0] < 8:
+            return None
+        for n in range(40):
+            if self._is_message(e) or n == 0 and e.CurrentControlType == LIST_ITEM:  # Telegram: the message itself
+                break
+            e = walker.GetParentElement(e)
+            if not e:
+                return None
+        else:
+            return None
+        whole = self._box(e)
+        x = min(max(link[0], whole[0], area[0]) + 24, whole[2] - 4)
+        for y in range(max(whole[1], area[1]) + 6, min(whole[3], area[3]) - 40, 24):
+            if user32.GetAncestor(user32.WindowFromPoint(wt.POINT(x, y)), 2) != hwnd:
+                continue
+            a = self._box(self.uia.ElementFromPoint(self.point(x, y)))
+            # a bar above the messages is not part of this one
+            if a[0] >= whole[0] - 6 and a[1] >= whole[1] - 6 and a[2] <= whole[2] + 6 and a[3] <= whole[3] + 6:
+                return link[0], y, max(link[2], link[0] + 200), y + 32
+        return None
+
+    @staticmethod
+    def _is_message(e):
+        kind = e.CurrentControlType
+        return (kind == ROW or kind == LIST_ITEM and (e.CurrentAutomationId or "").startswith("chat-messages-")
+                or kind == GROUP and bool(_LABEL.match((e.CurrentName or "") + " ")))
 
     def _uncovered(self, hwnd, x, y, box):
         """Whether the link itself is at this point, not a picture viewer, menu or other window above it."""
@@ -401,13 +444,17 @@ class Scanner:
     def _discord(self, page):
         """None if this page has no message list."""
         out, any_message, inside = [], False, False
-        sender, name_above, sent = "", "", 0
+        sender, name_above, sent, me = "", "", 0, None  # me: the user's own name, shown below the list of chats
         for e, kind, name in self._elements(page):
             tag = e.CachedAutomationId or ""
             m = re.fullmatch(r"chat-messages-\d+-(\d+)", tag)
             if m:  # the number of a message holds the moment it was sent
                 any_message = inside = True
                 name_above, sent = "", ((int(m[1]) >> 22) + 1420070400000) / 1000
+            elif me is None and kind == BUTTON and (e.CachedClassName or "").startswith("accountPopoutButton"):
+                me = ""
+            elif me == "" and kind == TEXT and name.strip():
+                me = name.strip()
             elif kind == EDIT:
                 inside = False  # the text box comes after the last message
             elif inside and tag.startswith("message-timestamp-"):
@@ -415,7 +462,7 @@ class Scanner:
             elif inside and kind == BUTTON and (e.CachedClassName or "").startswith("username"):
                 name_above = name.strip()
             elif inside and kind == LINK:
-                out += [Shared(link, sender, sent) for link in self._targets(e, name)]
+                out += [Shared(link, "You" if me and sender == me else sender, sent) for link in self._targets(e, name)]
         return newest_last(out) if any_message else None
 
     def _messenger(self, page):
@@ -430,6 +477,8 @@ class Scanner:
                 break
             elif kind == GROUP and (m := _LABEL.match(name + " ")):
                 sender, (sent, sure) = m[2].strip(), read_moment(m[1])
+            elif kind == GROUP and name.startswith("At "):  # a message whose label cannot be read
+                sender, sent, sure = "", 0, True
             elif kind == LINK:
                 out += [Shared(link, sender, sent, sure) for link in self._targets(e, name)]
         return newest_last(out) if inside else None
