@@ -40,4 +40,4 @@ jobs:
         run: |
           # The app compares its download with this fingerprint
           (Get-FileHash dist/ReelSense-Setup.exe -Algorithm SHA256).Hash.ToLower() | Set-Content -NoNewline dist/ReelSense-Setup.exe.sha256
-          gh release create $env:GITHUB_REF_NAME dist/ReelSense-Setup.exe dist/ReelSense-Setup.exe.sha256 --title "ReelSense $($env:GITHUB_REF_NAME.Substring(1)) (beta)" --generate-notes
+          gh release create $env:GITHUB_REF_NAME dist/ReelSense-Setup.exe dist/ReelSense-Setup.exe.sha256 --title "ReelSense $($env:GITHUB_REF_NAME.Substring(1))" --generate-notes
