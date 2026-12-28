@@ -1,0 +1,16 @@
+# Private: settings, AI keys and summaries from versions before 3.0
+data/
+
+# Made on this PC
+.venv/
+build/
+dist/
+__pycache__/
+*.pyc
+*.log
+/ReelSense.exe
+
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini

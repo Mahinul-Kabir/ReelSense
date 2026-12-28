@@ -1,0 +1,2562 @@
+{
+ "crusoe": {
+  "name": "Crusoe",
+  "url": "https://api.inference.crusoecloud.com/v1",
+  "site": "https://docs.crusoe.ai/serverless-inference/overview/index.html",
+  "models": [
+   [
+    "nvidia/Nemotron-3-Nano-Omni-Reasoning-30B-A3B",
+    2.13
+   ]
+  ]
+ },
+ "vivgrid": {
+  "name": "Vivgrid",
+  "url": "https://api.vivgrid.com/v1",
+  "site": "https://docs.vivgrid.com/models",
+  "models": [
+   [
+    "muse-ember-1.1",
+    0.462
+   ],
+   [
+    "gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "gemini-4-neon",
+    18
+   ],
+   [
+    "gemini-4-carbon",
+    24
+   ]
+  ]
+ },
+ "venice": {
+  "name": "Venice AI",
+  "url": "https://api.venice.ai/api/v1",
+  "site": "https://docs.venice.ai",
+  "models": [
+   [
+    "xiaomi-mimo-v2-6-flash",
+    0.42
+   ],
+   [
+    "gemini-3-5-flash-lite",
+    3.5
+   ],
+   [
+    "gemini-3-flash-preview",
+    4.45
+   ],
+   [
+    "gemini-3-6-flash",
+    5.625
+   ],
+   [
+    "gemini-3-7-flash",
+    5.625
+   ],
+   [
+    "gemini-3-8-flash",
+    5.625
+   ],
+   [
+    "gemini-3-5-flash",
+    11.0
+   ],
+   [
+    "gemini-4-hydrogen",
+    11.25
+   ],
+   [
+    "gemini-helium",
+    11.25
+   ],
+   [
+    "gemini-3-1-pro-preview",
+    17.5
+   ],
+   [
+    "gemini-4-neon",
+    22.5
+   ],
+   [
+    "gemini-4-argon",
+    30
+   ],
+   [
+    "gemini-4-carbon",
+    30
+   ],
+   [
+    "muse-wonder",
+    30
+   ]
+  ]
+ },
+ "standardcompute": {
+  "name": "Standard Compute",
+  "url": "https://api.stdcmpt.com/v1",
+  "site": "https://docs.standardcompute.com/models",
+  "models": [
+   [
+    "xiaomi/mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro",
+    1.3
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "google/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ]
+  ]
+ },
+ "jiekou": {
+  "name": "Jiekou.AI",
+  "url": "https://api.jiekou.ai/openai",
+  "site": "https://docs.jiekou.ai/docs/support/quickstart?utm_source=github_models.dev",
+  "models": [
+   [
+    "gemini-3-flash-preview",
+    3.325
+   ]
+  ]
+ },
+ "302ai": {
+  "name": "302.AI",
+  "url": "https://api.302.ai/v1",
+  "site": "https://doc.302.ai",
+  "models": [
+   [
+    "qwen3.8-omni-flash",
+    0.62
+   ],
+   [
+    "gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "gemini-3.1-flash-lite-preview",
+    1.75
+   ],
+   [
+    "gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "glm-5v-turbo",
+    3.92
+   ],
+   [
+    "gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "gemini-3.6-flash",
+    9.0
+   ],
+   [
+    "gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "gemini-3.5-flash-thinking",
+    10.5
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "gemini-4-argon",
+    14
+   ],
+   [
+    "gemini-4-neon",
+    18
+   ],
+   [
+    "gemini-4-carbon",
+    24
+   ]
+  ]
+ },
+ "edenai": {
+  "name": "Eden AI",
+  "url": "https://api.edenai.run/v3",
+  "site": "https://docs.edenai.co",
+  "models": [
+   [
+    "qwen3.8-omni-flash",
+    0.62
+   ],
+   [
+    "minimax-m3.1-flash",
+    0.675
+   ],
+   [
+    "gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "gemini-3.1-flash-lite-preview",
+    1.75
+   ],
+   [
+    "gemini-2.5-flash-image",
+    2.8
+   ],
+   [
+    "gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "step-5-preview",
+    3.7
+   ],
+   [
+    "gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "muse-spark-open",
+    5.5
+   ],
+   [
+    "gemini-robotics-er-2-preview",
+    6
+   ],
+   [
+    "gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "gemini-helium",
+    9.0
+   ],
+   [
+    "~gemini-flash-latest",
+    9.0
+   ],
+   [
+    "~gemini-hydrogen-latest",
+    9.0
+   ],
+   [
+    "gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "gemini-3.1-pro-preview-customtools",
+    14
+   ],
+   [
+    "gemini-4-neon",
+    18
+   ],
+   [
+    "~gemini-neon-latest",
+    18
+   ],
+   [
+    "gemini-4-argon",
+    24
+   ],
+   [
+    "gemini-4-carbon",
+    24
+   ],
+   [
+    "~gemini-carbon-latest",
+    24
+   ],
+   [
+    "~gemini-pro-latest",
+    24
+   ],
+   [
+    "gpt-6.3-astra",
+    48
+   ],
+   [
+    "~gpt-astra-latest",
+    48
+   ]
+  ]
+ },
+ "requesty": {
+  "name": "Requesty",
+  "url": "https://router.requesty.ai/v1",
+  "site": "https://requesty.ai/solution/llm-routing/models",
+  "models": [
+   [
+    "nemotron-3-nano-omni-30b-a3b-reasoning",
+    0
+   ],
+   [
+    "mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "gemini-2.5-flash-lite@eu",
+    0.5
+   ],
+   [
+    "mimo-v2.6-pro",
+    1.3
+   ],
+   [
+    "gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "gemini-3.1-flash-lite@eu",
+    1.925
+   ],
+   [
+    "mimo-v2.5",
+    2.4
+   ],
+   [
+    "gemini-2.5-flash@eu",
+    2.8
+   ],
+   [
+    "gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "gemini-3.5-flash-lite@eu",
+    3.08
+   ],
+   [
+    "gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "gemini-3.7-flash@eu",
+    4.95
+   ],
+   [
+    "gemini-3.8-flash@eu",
+    4.95
+   ],
+   [
+    "muse-spark-1.3",
+    5.5
+   ],
+   [
+    "muse-spark-open",
+    5.5
+   ],
+   [
+    "gemini-3.6-flash",
+    8.5
+   ],
+   [
+    "gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "gemini-4-hydrogen@eu",
+    9.9
+   ],
+   [
+    "gemini-4-hydrogen@us",
+    9.9
+   ],
+   [
+    "gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "gemini-2.5-pro@eu",
+    11.25
+   ],
+   [
+    "gemini-3.5-flash@eu",
+    11.55
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "gemini-4-neon",
+    18
+   ],
+   [
+    "gemini-4-neon@eu",
+    19.8
+   ],
+   [
+    "gemini-4-neon@us",
+    19.8
+   ],
+   [
+    "gemini-4-argon",
+    24
+   ],
+   [
+    "gemini-4-carbon",
+    24
+   ],
+   [
+    "muse-wonder-1.0",
+    24
+   ],
+   [
+    "gemini-4-argon@eu",
+    26.4
+   ],
+   [
+    "gemini-4-carbon@eu",
+    26.4
+   ]
+  ]
+ },
+ "xiaomi": {
+  "name": "Xiaomi",
+  "url": "https://api.xiaomimimo.com/v1",
+  "site": "https://platform.xiaomimimo.com/#/docs",
+  "models": [
+   [
+    "mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "mimo-v2.6-pro",
+    1.305
+   ],
+   [
+    "mimo-v2.6-pro-ultraspeed",
+    13.05
+   ]
+  ]
+ },
+ "klavo": {
+  "name": "Klavo AI",
+  "url": "https://api.klavo.ru/v1",
+  "site": "https://ai.klavo.ru/docs",
+  "models": [
+   [
+    "xiaomi/mimo-v2.6-pro",
+    2.544
+   ]
+  ]
+ },
+ "saygm": {
+  "name": "SayGM",
+  "url": "https://api.saygm.com/v1",
+  "site": "https://saygm.com",
+  "models": [
+   [
+    "gemini-3.1-flash-lite",
+    1.352
+   ],
+   [
+    "gemini-3.5-flash-lite",
+    2.307
+   ],
+   [
+    "gemini-3.6-flash",
+    3.708
+   ],
+   [
+    "gemini-3.8-flash",
+    3.708
+   ],
+   [
+    "gemini-4-hydrogen",
+    7.416
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    11.536
+   ],
+   [
+    "gemini-4-neon",
+    14.832
+   ],
+   [
+    "gemini-4-argon",
+    19.776
+   ],
+   [
+    "gemini-4-carbon",
+    19.776
+   ]
+  ]
+ },
+ "opper": {
+  "name": "Opper",
+  "url": "https://api.opper.ai/v3/compat",
+  "site": "https://opper.ai/models",
+  "models": [
+   [
+    "gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "gemini-3.8-flash",
+    4.95
+   ],
+   [
+    "muse-spark-1.2",
+    5.5
+   ],
+   [
+    "muse-spark-1.3",
+    5.5
+   ],
+   [
+    "gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ]
+  ]
+ },
+ "anyapi": {
+  "name": "AnyAPI",
+  "url": "https://api.anyapi.ai/v1",
+  "site": "https://docs.anyapi.ai",
+  "models": [
+   [
+    "google/gemini-2.5-flash",
+    null
+   ],
+   [
+    "google/gemini-2.5-flash-lite",
+    null
+   ],
+   [
+    "google/gemini-2.5-pro",
+    null
+   ],
+   [
+    "google/gemini-3-flash-preview",
+    null
+   ],
+   [
+    "google/gemini-3-pro-preview",
+    null
+   ]
+  ]
+ },
+ "qihang-ai": {
+  "name": "QiHang",
+  "url": "https://api.qhaigc.net/v1",
+  "site": "https://www.qhaigc.net/docs",
+  "models": [
+   [
+    "gemini-3-flash-preview",
+    0.5
+   ],
+   [
+    "gemini-2.5-flash",
+    0.8
+   ],
+   [
+    "gemini-3-pro-preview",
+    4.0
+   ]
+  ]
+ },
+ "respan": {
+  "name": "Respan",
+  "url": "https://gateway.respan.ai/v1",
+  "site": "https://respan.ai/docs/gateway/overview",
+  "models": [
+   [
+    "gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ]
+  ]
+ },
+ "vispark": {
+  "name": "Vispark",
+  "url": "https://api.lab.vispark.in/v1",
+  "site": "https://lab.vispark.in/#vision",
+  "models": [
+   [
+    "vispark/vision-small",
+    4.21
+   ],
+   [
+    "vispark/vision-medium",
+    16.84
+   ],
+   [
+    "vispark/vision-large",
+    29.48
+   ]
+  ]
+ },
+ "kilo": {
+  "name": "Kilo Gateway",
+  "url": "https://api.kilo.ai/api/gateway",
+  "site": "https://kilo.ai",
+  "models": [
+   [
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    0
+   ],
+   [
+    "meta/muse-ember-1.1",
+    0.42
+   ],
+   [
+    "xiaomi/mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "meta/muse-ember",
+    0.6
+   ],
+   [
+    "qwen/qwen3.8-omni-flash",
+    0.62
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro",
+    1.305
+   ],
+   [
+    "xiaomi/mimo-v2.6-flash-mopd",
+    1.5
+   ],
+   [
+    "perceptron/perceptron-mk1.5",
+    1.65
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-3.1-flash-lite-preview",
+    1.75
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "google/gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "google/gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "meta/muse-spark-open",
+    5.5
+   ],
+   [
+    "google/gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "google/gemini-helium",
+    9.0
+   ],
+   [
+    "~google/gemini-flash-latest",
+    9.0
+   ],
+   [
+    "~google/gemini-helium-latest",
+    9.0
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro-ultraspeed",
+    13.05
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "google/gemini-3.1-pro-preview-customtools",
+    14
+   ],
+   [
+    "google/gemini-4-neon",
+    18
+   ],
+   [
+    "~google/gemini-neon-latest",
+    18
+   ],
+   [
+    "google/gemini-4-argon",
+    24
+   ],
+   [
+    "google/gemini-4-carbon",
+    24
+   ],
+   [
+    "meta/muse-wonder",
+    24
+   ],
+   [
+    "~google/gemini-carbon-latest",
+    24
+   ],
+   [
+    "~google/gemini-pro-latest",
+    24
+   ]
+  ]
+ },
+ "liquid": {
+  "name": "Architect Inference",
+  "url": "https://router.inference.ai.exchange/v1",
+  "site": "https://liquidinference.ai/docs",
+  "models": [
+   [
+    "mimo-v2.6-flash",
+    0.438
+   ]
+  ]
+ },
+ "boundless": {
+  "name": "Boundless",
+  "url": "https://api.inference.boundless.network/v1",
+  "site": "https://inference.boundless.network/models",
+  "models": [
+   [
+    "mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "mimo-v2.6-pro",
+    1.305
+   ]
+  ]
+ },
+ "nano-gpt": {
+  "name": "NanoGPT",
+  "url": "https://nano-gpt.com/api/v1",
+  "site": "https://docs.nano-gpt.com",
+  "models": [
+   [
+    "xiaomi/mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "gemini-2.5-flash-lite",
+    0.5
+   ],
+   [
+    "meta/muse-ember",
+    0.6
+   ],
+   [
+    "qwen/qwen3.8-omni-flash",
+    0.62
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro",
+    1.305
+   ],
+   [
+    "perceptron/perceptron-mk1.5",
+    1.65
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "google/gemini-flash-lite-latest",
+    2.8
+   ],
+   [
+    "google/gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "google/gemini-3-flash-preview-thinking",
+    3.5
+   ],
+   [
+    "google/gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "meta/muse-spark-1.1",
+    5.5
+   ],
+   [
+    "meta/muse-spark-1.2",
+    5.5
+   ],
+   [
+    "meta/muse-spark-1.3",
+    5.5
+   ],
+   [
+    "google/gemini-4-helium",
+    9.0
+   ],
+   [
+    "google/gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "google/gemini-flash-latest",
+    9.0
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "google/gemini-3.5-flash-thinking",
+    10.5
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro-ultraspeed",
+    13.05
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "google/gemini-3.1-pro-preview-customtools",
+    14
+   ],
+   [
+    "google/gemini-3.1-pro-preview-high",
+    14
+   ],
+   [
+    "google/gemini-4-argon",
+    24
+   ],
+   [
+    "google/gemini-4-carbon",
+    24
+   ],
+   [
+    "google/gemini-pro-latest",
+    24
+   ],
+   [
+    "meta/muse-wonder",
+    24
+   ],
+   [
+    "qwen/qwen3.5-omni-flash",
+    null
+   ],
+   [
+    "qwen/qwen3.5-omni-plus",
+    null
+   ]
+  ]
+ },
+ "qiniu-ai": {
+  "name": "Qiniu",
+  "url": "https://api.qnaigc.com/v1",
+  "site": "https://developer.qiniu.com/aitokenapi",
+  "models": [
+   [
+    "doubao-seed-2.0-mini",
+    0.319
+   ],
+   [
+    "doubao-seed-2.0-lite",
+    0.609
+   ]
+  ]
+ },
+ "fastrouter": {
+  "name": "FastRouter",
+  "url": "https://go.fastrouter.ai/api/v1",
+  "site": "https://fastrouter.ai/models",
+  "models": [
+   [
+    "meta/muse-ember-1.0",
+    0.6
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "meta/muse-spark-1.2",
+    5.5
+   ],
+   [
+    "google/gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "google/gemini-4-neon",
+    18
+   ],
+   [
+    "google/gemini-4-carbon",
+    24
+   ]
+  ]
+ },
+ "meta": {
+  "name": "Meta",
+  "url": "https://api.meta.ai/v1",
+  "site": "https://dev.meta.ai/docs",
+  "models": [
+   [
+    "muse-ember-1.1",
+    0.42
+   ],
+   [
+    "muse-ember-1.0",
+    0.6
+   ],
+   [
+    "muse-spark-1.1",
+    5.5
+   ],
+   [
+    "muse-spark-1.2",
+    5.5
+   ],
+   [
+    "muse-spark-1.3",
+    5.5
+   ],
+   [
+    "muse-wonder-1.0",
+    24
+   ]
+  ]
+ },
+ "llmgateway": {
+  "name": "DevPass (LLM Gateway)",
+  "url": "https://api.llmgateway.io/v1",
+  "site": "https://llmgateway.io/docs",
+  "models": [
+   [
+    "mimo-v2.6-flash",
+    0.407
+   ],
+   [
+    "muse-ember-1.1",
+    0.42
+   ],
+   [
+    "muse-ember-1.0",
+    0.6
+   ],
+   [
+    "qwen3.8-omni-flash",
+    0.62
+   ],
+   [
+    "mimo-v2.6-pro",
+    1.305
+   ],
+   [
+    "gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "muse-spark-1.1",
+    5.5
+   ],
+   [
+    "muse-spark-1.2",
+    5.5
+   ],
+   [
+    "muse-spark-1.3",
+    5.5
+   ],
+   [
+    "muse-spark-open",
+    5.5
+   ],
+   [
+    "gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "gemini-helium",
+    9.0
+   ],
+   [
+    "gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "mimo-v2.6-pro-ultraspeed",
+    13.05
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "gemini-4-neon",
+    18
+   ],
+   [
+    "gemini-4-carbon",
+    24
+   ],
+   [
+    "muse-wonder-1.0",
+    24
+   ]
+  ]
+ },
+ "sparrowcodes": {
+  "name": "SparrowCodes",
+  "url": "https://api.sparrowcodes.com/v1",
+  "site": "https://sparrowcodes.com/models",
+  "models": [
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "google/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "google/gemini-4-argon",
+    12
+   ]
+  ]
+ },
+ "unorouter": {
+  "name": "UnoRouter",
+  "url": "https://api.unorouter.com/v1",
+  "site": "https://unorouter.com/models",
+  "models": [
+   [
+    "gemini-3.5-flash",
+    1.3
+   ]
+  ]
+ },
+ "auriko": {
+  "name": "Auriko",
+  "url": "https://api.auriko.ai/v1",
+  "site": "https://docs.auriko.ai",
+  "models": [
+   [
+    "gemini-2.5-flash",
+    2.8
+   ],
+   [
+    "gemini-2.5-pro",
+    11.25
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ]
+  ]
+ },
+ "vultr": {
+  "name": "Vultr",
+  "url": "https://api.vultrinference.com/v1",
+  "site": "https://api.vultrinference.com/",
+  "models": [
+   [
+    "mimo-v2.6-flash-rl",
+    0.35
+   ],
+   [
+    "nemotron-3-nano-omni-30b-a3b-reasoning",
+    0.35
+   ],
+   [
+    "mimo-v2.6-pro-rl",
+    1.2
+   ]
+  ]
+ },
+ "kenari": {
+  "name": "Kenari",
+  "url": "https://kenari.id/v1",
+  "site": "https://kenari.id/docs",
+  "models": [
+   [
+    "nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    0
+   ],
+   [
+    "mimo-v2-6-flash",
+    0.5
+   ],
+   [
+    "mimo-v2-6-pro",
+    1.5
+   ],
+   [
+    "gemini-4-hydrogen",
+    11.27
+   ],
+   [
+    "gemini-helium",
+    11.27
+   ],
+   [
+    "gemini-4-neon",
+    22.0
+   ],
+   [
+    "gemini-4-carbon",
+    29.33
+   ]
+  ]
+ },
+ "nvidia": {
+  "name": "Nvidia",
+  "url": "https://integrate.api.nvidia.com/v1",
+  "site": "https://docs.api.nvidia.com/nim/",
+  "models": [
+   [
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    0
+   ]
+  ]
+ },
+ "nearai": {
+  "name": "NEAR AI Cloud",
+  "url": "https://cloud-api.near.ai/v1",
+  "site": "https://docs.near.ai/",
+  "models": [
+   [
+    "google/gemini-2.5-flash-lite",
+    0.5
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ]
+  ]
+ },
+ "bee": {
+  "name": "Bee by HEOSSI",
+  "url": "https://api.bee.heossi.com/bee",
+  "site": "https://bee.heossi.com/docs/sdks",
+  "models": [
+   [
+    "bee-brood",
+    3.0
+   ],
+   [
+    "bee-comb",
+    6.25
+   ],
+   [
+    "bee-buzz",
+    12.5
+   ],
+   [
+    "bee-hive",
+    25
+   ]
+  ]
+ },
+ "alibaba-cn": {
+  "name": "Alibaba (China)",
+  "url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "site": "https://www.alibabacloud.com/help/en/model-studio/models",
+  "models": [
+   [
+    "qwen3.8-omni-flash",
+    0.495
+   ],
+   [
+    "qwen3.5-omni-flash",
+    2.32
+   ],
+   [
+    "qwen3.5-omni-plus",
+    7.035
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro-ultraspeed",
+    13.483
+   ]
+  ]
+ },
+ "bothub": {
+  "name": "Bothub",
+  "url": "https://openai.bothub.ru/v1",
+  "site": "https://bothub.ru/models",
+  "models": [
+   [
+    "muse-spark-1.3-contributor",
+    0.3
+   ]
+  ]
+ },
+ "volcengine": {
+  "name": "Volcengine Ark",
+  "url": "https://ark.cn-beijing.volces.com/api/v3",
+  "site": "https://www.volcengine.com/docs/82379/1330310",
+  "models": [
+   [
+    "doubao-seed-2-0-mini-260428",
+    0.327
+   ],
+   [
+    "doubao-seed-2-1-lite-260915",
+    0.524
+   ],
+   [
+    "doubao-seed-2-0-lite-260428",
+    0.623
+   ],
+   [
+    "coze-2-2-turbo-261215",
+    2.681
+   ],
+   [
+    "doubao-seed-2-2-turbo-261215",
+    2.686
+   ],
+   [
+    "doubao-seed-evolving",
+    2.686
+   ]
+  ]
+ },
+ "aihubmix": {
+  "name": "AIHubMix",
+  "url": "https://aihubmix.com/v1",
+  "site": "https://docs.aihubmix.com",
+  "models": [
+   [
+    "nemotron-3-nano-omni-30b-a3b-reasoning-free",
+    0
+   ],
+   [
+    "doubao-seed-2-0-mini-260428",
+    0.331
+   ],
+   [
+    "mimo-v2.6-flash",
+    0.465
+   ],
+   [
+    "qwen3.8-omni-flash",
+    0.493
+   ],
+   [
+    "doubao-seed-2-0-lite-260428",
+    0.633
+   ],
+   [
+    "mimo-v2.6-pro",
+    1.44
+   ],
+   [
+    "gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "muse-spark-1.1",
+    6.05
+   ],
+   [
+    "muse-spark-1.2",
+    6.05
+   ],
+   [
+    "muse-spark-1.3",
+    6.05
+   ],
+   [
+    "gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "gemini-2.5-pro",
+    11.25
+   ],
+   [
+    "gemini-4-argon",
+    12
+   ],
+   [
+    "gemini-4-carbon",
+    13.2
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "gemini-3.1-pro-preview-customtools",
+    14
+   ],
+   [
+    "mimo-v2.6-pro-ultraspeed",
+    14.4
+   ],
+   [
+    "gemini-4-neon",
+    19.8
+   ]
+  ]
+ },
+ "frogbot": {
+  "name": "FrogBot",
+  "url": "https://app.frogbot.ai/api/v1",
+  "site": "https://docs.frogbot.ai",
+  "models": [
+   [
+    "gemini-2.5-flash",
+    2.8
+   ],
+   [
+    "gemini-3-5-flash-lite",
+    2.8
+   ],
+   [
+    "gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "gemini-3-6-flash",
+    9.0
+   ],
+   [
+    "gemini-3-8-flash",
+    9.0
+   ],
+   [
+    "gemini-2.5-pro",
+    11.25
+   ],
+   [
+    "gemini-3-1-pro-preview",
+    14
+   ],
+   [
+    "gemini-4-argon",
+    24
+   ]
+  ]
+ },
+ "ofox": {
+  "name": "Ofox",
+  "url": "https://api.ofox.ai/v1",
+  "site": "https://ofox.ai/docs",
+  "models": [
+   [
+    "google/gemini-2.5-flash-lite",
+    0.5
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-2.5-flash",
+    2.8
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "google/gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "google/gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "google/gemini-4-hydrogen",
+    7.65
+   ],
+   [
+    "google/gemini-4-helium",
+    9.45
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "google/gemini-2.5-pro",
+    11.25
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "google/gemini-4-argon",
+    20.4
+   ]
+  ]
+ },
+ "synthorai": {
+  "name": "Synthorai",
+  "url": "https://synthorai.io/v1",
+  "site": "https://synthorai.io/docs/",
+  "models": [
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ]
+  ]
+ },
+ "inferx": {
+  "name": "InferX",
+  "url": "https://model.inferx.net/endpoints/v1",
+  "site": "https://model.inferx.net/catalog/endpoints",
+  "models": [
+   [
+    "mimo-v25",
+    0
+   ]
+  ]
+ },
+ "alibaba": {
+  "name": "Alibaba",
+  "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+  "site": "https://www.alibabacloud.com/help/en/model-studio/models",
+  "models": [
+   [
+    "qwen3.8-omni-flash",
+    0.62
+   ],
+   [
+    "qwen3.5-omni-flash",
+    2.6
+   ],
+   [
+    "qwen3.5-omni-plus",
+    9.7
+   ]
+  ]
+ },
+ "crossmodel": {
+  "name": "CrossModel",
+  "url": "https://api.crossmodel.ai/v1",
+  "site": "https://www.crossmodel.ai/docs",
+  "models": [
+   [
+    "xiaomi/mimo-v2.6-flash",
+    0.48
+   ],
+   [
+    "qwen/qwen3.8-omni-flash",
+    0.56
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro",
+    1.41
+   ],
+   [
+    "gemini/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "gemini/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "gemini/gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "gemini/gemini-helium",
+    9.0
+   ],
+   [
+    "gemini/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "gemini/gemini-4-neon",
+    18
+   ],
+   [
+    "gemini/gemini-4-carbon",
+    24
+   ]
+  ]
+ },
+ "steadyrouter": {
+  "name": "SteadyRouter",
+  "url": "https://api.steadyrouter.com/v1",
+  "site": "https://www.steadyrouter.com/site/docs.html?utm_source=models.dev",
+  "models": [
+   [
+    "gemini-3.8-flash",
+    null
+   ],
+   [
+    "gemini-4-argon",
+    null
+   ],
+   [
+    "gemini-4-carbon",
+    null
+   ],
+   [
+    "gemini-4-hydrogen",
+    null
+   ]
+  ]
+ },
+ "claudinio": {
+  "name": "Claudinio",
+  "url": "https://api.claudin.io/v1",
+  "site": "https://claudin.io",
+  "models": [
+   [
+    "claudinio",
+    2.5
+   ],
+   [
+    "claudius",
+    11
+   ]
+  ]
+ },
+ "bumo": {
+  "name": "Bumo Router",
+  "url": "https://router.bumo.ai/v1",
+  "site": "https://bumo.ai/docs/api",
+  "models": [
+   [
+    "gemini-3.8-flash",
+    4.77
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    14.84
+   ]
+  ]
+ },
+ "llmtr": {
+  "name": "LLMTR",
+  "url": "https://llmtr.com/v1",
+  "site": "https://llmtr.com/docs",
+  "models": [
+   [
+    "meta/muse-spark-1.2-contributor",
+    0.3
+   ]
+  ]
+ },
+ "gisoo": {
+  "name": "Gisoo",
+  "url": "https://gisoo.pro/api/v1",
+  "site": "https://gisoo.pro/docs/models",
+  "models": [
+   [
+    "gemini-3.5-flash-lite",
+    3.92
+   ],
+   [
+    "gemini-3.8-flash",
+    6.3
+   ],
+   [
+    "gemini-4-argon",
+    16.8
+   ],
+   [
+    "gemini-3.1-pro-preview",
+    19.6
+   ]
+  ]
+ },
+ "novita-ai": {
+  "name": "Novita AI",
+  "url": "https://api.novita.ai/openai",
+  "site": "https://novita.ai/docs/guides/introduction",
+  "models": [
+   [
+    "xiaomimimo/mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "xiaomimimo/mimo-v2.6-pro",
+    1.305
+   ]
+  ]
+ },
+ "poe": {
+  "name": "Poe",
+  "url": "https://api.poe.com/v1",
+  "site": "https://creator.poe.com/docs/external-applications/openai-compatible-api",
+  "models": [
+   [
+    "google/gemini-3.1-flash-lite",
+    1.768
+   ],
+   [
+    "google/gemini-3-flash",
+    2.828
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.828
+   ],
+   [
+    "google/gemini-3.7-flash",
+    4.546
+   ],
+   [
+    "google/gemini-3.8-flash",
+    4.546
+   ],
+   [
+    "google/gemini-3.1-pro",
+    14.141
+   ]
+  ]
+ },
+ "infer": {
+  "name": "Infer by Flow7",
+  "url": "https://infer.flow7.org/v1",
+  "site": "https://infer.flow7.org/opencode",
+  "models": [
+   [
+    "infer/gemini-3.1-pro-preview:official",
+    17.5
+   ]
+  ]
+ },
+ "commandcode": {
+  "name": "CommandCode",
+  "url": "https://api.commandcode.ai/provider/v1",
+  "site": "https://commandcode.ai/docs/provider",
+  "models": [
+   [
+    "meta/muse-ember-1.1",
+    0.42
+   ],
+   [
+    "xiaomi/mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "Qwen/Qwen3.8-Omni-Flash",
+    0.62
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro",
+    1.305
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "meta/muse-spark-1.1",
+    5.5
+   ],
+   [
+    "meta/muse-spark-1.2",
+    5.5
+   ],
+   [
+    "meta/muse-spark-1.3",
+    5.5
+   ],
+   [
+    "meta/muse-spark-open",
+    5.5
+   ],
+   [
+    "google/gemini-3.6-flash",
+    9.0
+   ],
+   [
+    "google/gemini-3.7-flash",
+    9.0
+   ],
+   [
+    "google/gemini-3.8-flash",
+    9.0
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "google/gemini-4-argon",
+    12
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro-ultraspeed",
+    13.05
+   ],
+   [
+    "meta/muse-wonder-1.0",
+    24
+   ]
+  ]
+ },
+ "modelis": {
+  "name": "Modelis",
+  "url": "https://modelishub.com/v1",
+  "site": "https://modelishub.com/pricing",
+  "models": [
+   [
+    "gemini-2.5-flash",
+    2.8
+   ],
+   [
+    "gemini-2.5-pro",
+    11.25
+   ]
+  ]
+ },
+ "impossibl": {
+  "name": "Impossibl",
+  "url": "https://api.impossibl.com/v1",
+  "site": "https://impossibl.com/docs/models",
+  "models": [
+   [
+    "google/gemini-2.5-flash-lite",
+    0.5
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-2.5-flash",
+    2.8
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "google/gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "google/gemini-2.5-pro",
+    11.25
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ]
+  ]
+ },
+ "aimlapi": {
+  "name": "AI/ML API",
+  "url": "https://api.aimlapi.com/v1",
+  "site": "https://docs.aimlapi.com",
+  "models": [
+   [
+    "bytedance-seed/seed-2.0-mini",
+    0.529
+   ],
+   [
+    "perceptron/perceptron-mk1.5",
+    1.746
+   ],
+   [
+    "google/gemini-3.1-flash-lite-preview",
+    1.851
+   ],
+   [
+    "bytedance-seed/seed-2.0-lite",
+    2.381
+   ],
+   [
+    "google/gemini-3-8-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "meta/muse-spark-1.1",
+    5.819
+   ],
+   [
+    "meta/muse-spark-1.2",
+    5.819
+   ],
+   [
+    "meta/muse-spark-1.3",
+    5.819
+   ],
+   [
+    "google/gemini-flash-latest",
+    11.109
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "google/gemini-3.1-pro-preview-customtools",
+    14.812
+   ]
+  ]
+ },
+ "berget": {
+  "name": "Berget.AI",
+  "url": "https://api.berget.ai/v1",
+  "site": "https://api.berget.ai",
+  "models": [
+   [
+    "google/gemma-4-31B-it",
+    0.841
+   ]
+  ]
+ },
+ "daoxe": {
+  "name": "DaoXE",
+  "url": "https://daoxe.com/v1",
+  "site": "https://daoxe.com/pricing",
+  "models": [
+   [
+    "gemini-3.1-pro-preview",
+    14
+   ]
+  ]
+ },
+ "orcarouter": {
+  "name": "OrcaRouter",
+  "url": "https://api.orcarouter.ai/v1",
+  "site": "https://docs.orcarouter.ai",
+  "models": [
+   [
+    "xiaomi/mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "google/gemini-2.5-flash-lite",
+    0.5
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro",
+    1.305
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-3.1-flash-lite-preview",
+    1.75
+   ],
+   [
+    "google/gemini-flash-lite-latest",
+    1.75
+   ],
+   [
+    "google/gemini-2.5-flash",
+    2.8
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "google/gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "google/gemini-flash-latest",
+    3.5
+   ],
+   [
+    "google/gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "google/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "meta/muse-spark-1.1",
+    5.5
+   ],
+   [
+    "meta/muse-spark-1.2",
+    5.5
+   ],
+   [
+    "google/gemini-robotics-er-1.6-preview",
+    6
+   ],
+   [
+    "google/gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "google/gemini-2.5-pro",
+    17.5
+   ],
+   [
+    "google/gemini-3.1-pro-preview-customtools",
+    22
+   ],
+   [
+    "google/gemini-4-argon",
+    24
+   ],
+   [
+    "google/gemini-4-carbon",
+    24
+   ]
+  ]
+ },
+ "openrouter": {
+  "name": "OpenRouter",
+  "url": "https://openrouter.ai/api/v1",
+  "site": "https://openrouter.ai/models",
+  "models": [
+   [
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    0
+   ],
+   [
+    "meta/muse-ember-1.1",
+    0.42
+   ],
+   [
+    "xiaomi/mimo-v2.6-flash",
+    0.42
+   ],
+   [
+    "google/gemini-2.5-flash-lite",
+    0.5
+   ],
+   [
+    "meta/muse-ember",
+    0.6
+   ],
+   [
+    "qwen/qwen3.8-omni-flash",
+    0.62
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro",
+    1.305
+   ],
+   [
+    "xiaomi/mimo-v2.6-flash-mopd",
+    1.5
+   ],
+   [
+    "perceptron/perceptron-mk1.5",
+    1.65
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "google/gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "google/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "meta/muse-spark-open",
+    5.5
+   ],
+   [
+    "google/gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "google/gemini-helium",
+    9.0
+   ],
+   [
+    "~google/gemini-flash-latest",
+    9.0
+   ],
+   [
+    "~google/gemini-helium-latest",
+    9.0
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro-ultraspeed",
+    13.05
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "google/gemini-3.1-pro-preview-customtools",
+    14
+   ],
+   [
+    "google/gemini-4-neon",
+    18
+   ],
+   [
+    "~google/gemini-neon-latest",
+    18
+   ],
+   [
+    "google/gemini-4-argon",
+    24
+   ],
+   [
+    "google/gemini-4-carbon",
+    24
+   ],
+   [
+    "meta/muse-wonder",
+    24
+   ],
+   [
+    "~google/gemini-carbon-latest",
+    24
+   ],
+   [
+    "~google/gemini-pro-latest",
+    24
+   ]
+  ]
+ },
+ "adzuki": {
+  "name": "Adzuki AI",
+  "url": "https://adzukiai.com/v1",
+  "site": "https://adzukiai.com/docs",
+  "models": [
+   [
+    "mimo-v2.5",
+    0.857
+   ],
+   [
+    "doubao-seed-2.0-lite",
+    1.2
+   ]
+  ]
+ },
+ "lowrouter": {
+  "name": "LowRouter",
+  "url": "https://api.lowrouter.ai/v1",
+  "site": "https://lowrouter.ai/docs/models/available",
+  "models": [
+   [
+    "auto/google/gemini-2.5-flash-lite",
+    0.5
+   ],
+   [
+    "auto/google/gemini-3.5-flash-lite",
+    2.8
+   ],
+   [
+    "auto/google/gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "auto/google/gemini-3.6-flash",
+    4.5
+   ],
+   [
+    "auto/google/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "auto/google/gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "auto/google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "auto/google/gemini-4-neon",
+    18
+   ],
+   [
+    "auto/google/gemini-4-carbon",
+    24
+   ]
+  ]
+ },
+ "deepinfra": {
+  "name": "Deep Infra",
+  "url": "https://api.deepinfra.com/v1/openai",
+  "site": "https://deepinfra.com/models",
+  "models": [
+   [
+    "XiaomiMiMo/MiMo-V2.6-Flash",
+    0.42
+   ],
+   [
+    "XiaomiMiMo/MiMo-V2.6-Pro",
+    1.17
+   ]
+  ]
+ },
+ "abacus": {
+  "name": "Abacus",
+  "url": "https://routellm.abacus.ai/v1",
+  "site": "https://abacus.ai/help/api",
+  "models": [
+   [
+    "gemini-3.7-flash",
+    4.5
+   ],
+   [
+    "gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "muse-spark-1.2",
+    5.5
+   ],
+   [
+    "gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "gemini-helium",
+    9.0
+   ],
+   [
+    "gemini-4-neon",
+    18
+   ],
+   [
+    "gemini-4-argon",
+    24
+   ],
+   [
+    "gemini-4-carbon",
+    24
+   ]
+  ]
+ },
+ "prime": {
+  "name": "Prime Inference",
+  "url": "https://api.pinference.ai/api/v1",
+  "site": "https://docs.primeintellect.ai/inference/overview",
+  "models": [
+   [
+    "google/gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "google/gemini-3.8-flash",
+    4.5
+   ],
+   [
+    "meta/muse-spark-open",
+    5.5
+   ],
+   [
+    "google/gemini-3.7-flash",
+    8.1
+   ],
+   [
+    "google/gemini-3.6-flash",
+    9.0
+   ],
+   [
+    "google/gemini-4-hydrogen",
+    9.0
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "google/gemini-4-argon",
+    12
+   ],
+   [
+    "google/gemini-4-carbon",
+    12
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ],
+   [
+    "google/gemini-4-neon",
+    18
+   ]
+  ]
+ },
+ "helicone": {
+  "name": "Helicone",
+  "url": "https://ai-gateway.helicone.ai/v1",
+  "site": "https://helicone.ai/models",
+  "models": [
+   [
+    "gemini-3-pro-preview",
+    14
+   ]
+  ]
+ },
+ "obscurify": {
+  "name": "Obscurify.ai",
+  "url": "https://obscurify.ai/v1",
+  "site": "https://obscurify.ai/api-docs",
+  "models": [
+   [
+    "google/gemini-3.8-flash",
+    5.85
+   ]
+  ]
+ },
+ "ezkielyna": {
+  "name": "Ezkielyna",
+  "url": "https://api.ezkielyna.store/v1",
+  "site": "https://ezkielyna.store/models",
+  "models": [
+   [
+    "gemini-3.8-flash",
+    0.978
+   ],
+   [
+    "gemini-4-hydrogen",
+    2.7
+   ],
+   [
+    "gemini-4-carbon",
+    3.6
+   ]
+  ]
+ },
+ "uplinkswitch": {
+  "name": "UplinkSwitch",
+  "url": "https://api.uplinkswitch.com/v1",
+  "site": "https://uplinkswitch.ai/models",
+  "models": [
+   [
+    "gemini-3.5-flash-lite",
+    2.1
+   ],
+   [
+    "gemini-3.8-flash",
+    2.743
+   ],
+   [
+    "gemini-4-argon",
+    3.6
+   ]
+  ]
+ },
+ "byteplus": {
+  "name": "BytePlus ModelArk",
+  "url": "https://ark.ap-southeast.bytepluses.com/api/v3",
+  "site": "https://docs.byteplus.com/en/docs/ModelArk/1529329",
+  "models": [
+   [
+    "seed-2-0-mini-260428",
+    0.5
+   ],
+   [
+    "seed-2-0-lite-260428",
+    2.25
+   ]
+  ]
+ },
+ "modal": {
+  "name": "Modal",
+  "url": "https://inference.us-west.modal.direct/v1",
+  "site": "https://modal.com/docs/guide/endpoints",
+  "models": [
+   [
+    "meta-models/Muse-Spark-Open-816B-A42B",
+    5.5
+   ]
+  ]
+ },
+ "empiriolabs": {
+  "name": "EmpirioLabs AI",
+  "url": "https://api.empiriolabs.ai/v1",
+  "site": "https://docs.empiriolabs.ai",
+  "models": [
+   [
+    "mimo-v2-6-flash",
+    0.42
+   ],
+   [
+    "muse-ember-1-1",
+    0.53
+   ],
+   [
+    "seed-2-0-mini",
+    0.55
+   ],
+   [
+    "qwen3-8-omni-flash",
+    0.62
+   ],
+   [
+    "mimo-v2-6-pro",
+    1.305
+   ],
+   [
+    "seed-2-0-lite",
+    2.42
+   ],
+   [
+    "qwen3-5-omni-flash",
+    2.6
+   ],
+   [
+    "muse-spark-1-1",
+    5.5
+   ],
+   [
+    "muse-spark-1-2",
+    5.5
+   ],
+   [
+    "qwen3-5-omni-plus",
+    9.7
+   ],
+   [
+    "mimo-v2-6-pro-ultraspeed",
+    13.05
+   ]
+  ]
+ },
+ "above": {
+  "name": "above.dev",
+  "url": "https://api.above.dev/v1",
+  "site": "https://above.dev/docs",
+  "models": [
+   [
+    "mimo-v2.6-flash",
+    0.508
+   ],
+   [
+    "mimo-v2.6-pro",
+    1.523
+   ],
+   [
+    "mimo-v2.6-pro-ultraspeed",
+    15.231
+   ]
+  ]
+ },
+ "zenmux": {
+  "name": "ZenMux",
+  "url": "https://zenmux.ai/api/v1",
+  "site": "https://docs.zenmux.ai",
+  "models": [
+   [
+    "bytedance/doubao-seed-2.0-mini",
+    0.31
+   ],
+   [
+    "google/gemini-2.5-flash-lite",
+    0.5
+   ],
+   [
+    "bytedance/doubao-seed-2.0-lite",
+    0.6
+   ],
+   [
+    "xiaomi/mimo-v2.6-pro",
+    1.305
+   ],
+   [
+    "google/gemini-3.1-flash-lite",
+    1.75
+   ],
+   [
+    "google/gemini-2.5-flash",
+    2.8
+   ],
+   [
+    "google/gemini-3-flash-preview",
+    3.5
+   ],
+   [
+    "google/gemini-3.5-flash",
+    10.5
+   ],
+   [
+    "google/gemini-3.1-pro-preview",
+    14
+   ]
+  ]
+ }
+}

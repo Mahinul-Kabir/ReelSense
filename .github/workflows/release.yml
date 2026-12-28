@@ -1,0 +1,40 @@
+# Pushing a tag such as v3.4 builds the setup file and publishes it. Installed copies of ReelSense then update to it.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          architecture: x64
+      - name: Check that the tag matches VERSION in core.py
+        shell: pwsh
+        run: |
+          if (-not (Select-String -Path core.py -SimpleMatch "VERSION = `"$($env:GITHUB_REF_NAME.Substring(1))`"")) { throw "The tag and VERSION differ" }
+      - name: Build
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python.exe -m pip install -r requirements.txt
+          if ($LASTEXITCODE) { exit 1 }
+          .venv\Scripts\python.exe installer\build.py
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Try the setup
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\ReelSense-Setup.exe -ArgumentList "/silent" -PassThru -Wait
+          if ($p.ExitCode) { Get-Content "$env:TEMP\ReelSense-setup.log"; exit 1 }
+          if (-not (Test-Path "C:\Program Files\ReelSense\ReelSense.exe")) { throw "Not installed" }
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist/ReelSense-Setup.exe --title "ReelSense $($env:GITHUB_REF_NAME.Substring(1)) (beta)" --generate-notes
