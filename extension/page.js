@@ -41,6 +41,7 @@
     marked = new Set(found.keys());
   }
   const large = (e) => { const r = e.getBoundingClientRect(); return r.width >= 100 && r.height >= 100; };
+  const reelId = (url) => /[?&]v=([\w-]+)/.exec(url)?.[1] || url.split(/[?#]/)[0].split("/").filter(Boolean).pop();
   const firstLink = (...texts) => {
     const found = new Map();
     for (const text of texts) collect(text, found);
@@ -134,14 +135,21 @@
     let areas = [...document.querySelectorAll('[aria-label^="Messages in conversation" i]')];
     const fullPage = location.hostname.endsWith("messenger.com") || location.pathname.startsWith("/messages");
     if (!areas.length && fullPage) areas = [...document.querySelectorAll("[role=main]")]; // other languages
-    const found = new Map();
+    const found = new Map(), best = new Map();
     for (const area of areas) for (const a of area.querySelectorAll("a[href]")) {
       const message = a.closest('[aria-label^="At "]');
       const m = LABEL.exec(message?.getAttribute("aria-label") || ""), url = firstLink(a.href);
       collect(a.href, out, m?.[2], 0, m?.[1]);
       if (!url) continue;
-      const picture = large(a) ? null : [...(message || a).querySelectorAll("img")].find(large);
-      found.set(picture || a, url);
+      const e = large(a) ? a : [...(message || a).querySelectorAll("img")].find(large) || a;
+      // One button per message for a link and its preview: on the larger of the two
+      const size = e.getBoundingClientRect().width * e.getBoundingClientRect().height, last = message && best.get(message);
+      if (last && last.id === reelId(url)) {
+        if (last.size >= size) continue;
+        found.delete(last.e);
+      }
+      if (message) best.set(message, { e, size, id: reelId(url) });
+      found.set(e, url);
     }
     mark(found);
     return areas.length > 0;
@@ -156,6 +164,16 @@
     if (chat) window.postMessage({ reelsense: [...out].slice(-30).map(([url, x]) => ({ url, ...x })) }, location.origin);
   }
   const timer = setInterval(scan, 2000);
-  window.__reelsenseStop = () => { clearInterval(timer); mark(new Map()); };
+  // Messages that scroll into view get their button soon, not at the next round
+  let waiting = 0;
+  const soon = () => { waiting ||= setTimeout(() => { waiting = 0; scan(); }, 300); };
+  addEventListener("scroll", soon, true);
+  document.addEventListener("visibilitychange", soon);
+  window.__reelsenseStop = () => {
+    clearInterval(timer);
+    removeEventListener("scroll", soon, true);
+    document.removeEventListener("visibilitychange", soon);
+    mark(new Map());
+  };
   scan();
 })();

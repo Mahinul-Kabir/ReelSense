@@ -315,7 +315,7 @@ class App(QObject):
             self.card.render_list()
         if chat and not self.watcher.paused:
             self.from_extension[chat] = (time.monotonic(), links)
-            if chat == self.chat and any(b.isVisible() for b in self.buttons.values()):
+            if chat == self.chat and any(b.wanted for b in self.buttons.values()):
                 self.on_places(*self.last_places)  # the page shows its own buttons
             self.add_links(links, chat)
 
@@ -391,15 +391,15 @@ class App(QObject):
         self.last_places = places, area
         if not self.settings["page_button"] or self._extension_reads(self.chat):  # then the page has its own buttons
             places = []
-        places = [(url, on_screen(box)) for url, box in places if self._is_video(url)]
+        places = [(url, on_screen(box), leftwards) for url, box, leftwards in places if self._is_video(url)]
         room, count, wanted = on_screen(area), {}, {}
         for url, spot, leftwards in floating.arrange([p for p in places if not p[1].isEmpty()], room):
             count[url] = count.get(url, 0) + 1
             wanted[url, count[url]] = spot, leftwards
         for key, b in list(self.buttons.items()):
             if key not in wanted:
-                b.hide()
-                if len(self.buttons) > 40:
+                b.leave()
+                if len(self.buttons) > 40 and not b.isVisible():
                     self.buttons.pop(key).deleteLater()
         for key, (spot, leftwards) in wanted.items():
             b = self.buttons.get(key)
@@ -458,14 +458,14 @@ class App(QObject):
             b.set_state(state)
             if b.asked and state["status"] not in BUSY:
                 b.asked = False
-                if b.isVisible() and state["status"] in ("done", "error"):
+                if b.wanted and state["status"] in ("done", "error"):
                     self._tell(b, state)
         self._refresh_bubble()
 
     def _refresh_bubble(self):
         """The bubble goes when its button does: after scrolling, switching windows or removing the reel."""
         if self.bubble and self.bubble.url and not any(
-                b.isVisible() and b.url == self.bubble.url and b.state["status"] in ("done", "error")
+                b.wanted and b.url == self.bubble.url and b.state["status"] in ("done", "error")
                 for b in self.buttons.values()):
             self.bubble.shut()
 

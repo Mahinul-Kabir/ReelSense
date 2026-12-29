@@ -13,6 +13,8 @@ import time
 from pathlib import PureWindowsPath
 from urllib.parse import urlsplit
 
+from comtypes import COMError
+
 import core
 from core import Shared
 
@@ -166,7 +168,7 @@ def read_moment(text):
 _LABEL = re.compile(r"At (.{0,40}?\d{1,2}[:.]\d{2}(?:\s*[ap]\.?\s?m\.?)?), (.{1,80}?): ", re.I)
 
 
-def newest_last(shared):
+def newest_last(shared, most=MAX_LINKS):
     """One entry per link, in the order of the chat; a link sent twice counts where it was sent last, except
     that sending a friend's reel back does not make it the user's own."""
     out = {}
@@ -175,7 +177,7 @@ def newest_last(shared):
             continue
         out.pop(s.url, None)
         out[s.url] = s
-    return list(out.values())[-MAX_LINKS:]
+    return list(out.values())[-most:] if most else list(out.values())
 
 
 class Scanner:
@@ -198,7 +200,9 @@ class Scanner:
         self.site_check, self.last = site_check, {}
         self.boxes = self._request(BOX)
         self.boxes.TreeFilter = self.uia.RawViewCondition
-        self.cleared = {}  # address -> (box of its link, the same with room for the button)
+        self.frames = self._request(NAME, CONTROL_TYPE, ELEMENT_ID, BOX)
+        self.beside = {}  # address -> (where its message was, where the button went)
+        self.found, self.anchors, self.mine, self.group = set(), [], set(), False  # see scan, places and _telegram
         self.spots, self.aside, self.frame = [], None, None  # link elements of the last scan, see places()
         cond = self.uia.CreatePropertyCondition
         self.all = self.uia.CreateTrueCondition()
@@ -223,8 +227,12 @@ class Scanner:
     def _find(self, el, condition):
         found = el.FindAllBuildCache(DESCENDANTS, condition, self.cache)
         for i in range(found.Length):
-            e = found.GetElement(i)
-            yield e, str(e.GetCachedPropertyValue(VALUE) or ""), str(e.GetCachedPropertyValue(NAME) or "")
+            try:
+                e = found.GetElement(i)
+                value, name = str(e.GetCachedPropertyValue(VALUE) or ""), str(e.GetCachedPropertyValue(NAME) or "")
+            except COMError:  # it went away while the chat was scrolling
+                continue
+            yield e, value, name
 
     def _wake(self, hwnd):
         """Chrome, and apps built on it, only describe their page once somebody asks what is at a point inside
@@ -242,7 +250,13 @@ class Scanner:
         return page
 
     def scan(self, hwnd):
-        """Return (chat name, list of Shared, oldest first), or None when this is not a chat window."""
+        """Return (chat name, list of Shared, oldest first), or None when this is not a chat window.
+        self.found has the addresses of all links, also of the oldest ones that are left out."""
+        hit = self._read(hwnd)
+        self.found = {s.url for s in hit[1]} if hit else set()
+        return hit and (hit[0], hit[1][-MAX_LINKS:])
+
+    def _read(self, hwnd):
         exe = exe_name(window_pid(hwnd))
         self.spots, self.aside, self.frame = [], None, None
         if exe in APPS:
@@ -266,7 +280,7 @@ class Scanner:
                         if title.lower().startswith("messages in conversation"):
                             open_chat = True
                             links += self._links(el, self.is_link)
-                    return ("Messenger", newest_last(links)) if open_chat else None
+                    return ("Messenger", newest_last(links, None)) if open_chat else None
                 if name:
                     return name, self._page(doc, name, self.is_link)
         return None
@@ -295,7 +309,7 @@ class Scanner:
         for e, value, name in self._find(root, condition):
             self._spot(e, value, name)
             out += [Shared(link) for text in (value, name) for link in core.extract_links(text)]
-        return newest_last(out)
+        return newest_last(out, None)
 
     # ----- where the links are on the screen -----
     def _spot(self, e, *texts):
@@ -309,144 +323,197 @@ class Scanner:
         return r.left, r.top, r.right, r.bottom
 
     def moved(self, hwnd, before):
-        """A quick look at two links, to notice scrolling. Compare the result with the one before."""
+        """A quick look at a few links, to notice scrolling. Compare the result with the one before."""
         r = wt.RECT()
         user32.GetWindowRect(wt.HWND(hwnd), ctypes.byref(r))
         now = [(r.left, r.top, r.right, r.bottom)]
-        for _, e in (self.spots[-1:] + self.spots[len(self.spots) // 2:][:1]):
+        links = [e for _, e in self.spots]
+        for e in self.anchors[:2] or links[-1:] + links[len(links) // 2:][:1]:
             now.append(self._box(e))
         return now, before is not None and now != before
 
     def places(self, hwnd, urls):
-        """([(url, box)], box of the chat) for the links in urls that can be seen now, one per message."""
+        """([(url, box of the button, whether its words open to the left)], box of the chat) for the links in urls
+        whose message can be seen now. A button sits just outside the message, level with its top, on the side
+        where the chat is empty, and stays in view as long as the message does."""
+        self.anchors = []
         if not self.spots:
             return [], (0, 0, 0, 0)
         r = wt.RECT()
         user32.GetWindowRect(wt.HWND(hwnd), ctypes.byref(r))
-        f = self._box(self.frame)
+        window, f = (r.left, r.top, r.right, r.bottom), self._box(self.frame)
         area = max(f[0], r.left), max(f[1], r.top), min(f[2], r.right), min(f[3], r.bottom)
         aside = self._box(self.aside) if self.aside else None
-        out = []
+        scale = user32.GetDpiForWindow(wt.HWND(hwnd)) / 96 or 1
+        cards = {}
         for url, e in self.spots:
             try:
                 box = self._box(e)
                 x, y = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
-                if url not in urls or box[2] - box[0] < 8 or box[3] - box[1] < 8 \
-                        or not (area[0] <= x <= area[2] and area[1] < y < area[3]) \
-                        or (aside and aside[0] <= x <= aside[2] and aside[1] <= y <= aside[3]) \
-                        or not self._uncovered(hwnd, x, y, box):
+                if url not in urls or box[2] - box[0] < 8 or box[3] < area[1] - 2500 or box[1] > area[3] + 1000 \
+                        or not area[0] <= x <= area[2] \
+                        or (aside and aside[0] <= x <= aside[2] and aside[1] <= y <= aside[3]):
                     continue
+                chain, at = self._around(e)
+                message, _, _, whole = chain[at] if at is not None else (None, 0, "", box)
+                if whole[3] < area[1] or whole[1] > area[3]:
+                    continue
+                view = self._view(chain[at + 1:], area) if message else area
+                card = box if not message else self._card(chain[:at], whole) if at else \
+                    self._telegram_card(url, whole, scale)
             except Exception:  # the message is gone
                 continue
-            last = next((o for o in reversed(out) if o[0] == url), None)
-            if last and box[1] - last[1][3] < 60:  # the address and its preview belong together
-                a = last[1]
-                last[1] = min(a[0], box[0]), min(a[1], box[1]), max(a[2], box[2]), max(a[3], box[3])
-            else:
-                out.append([url, box, e])
-        shown = {o[0] for o in out}
-        for url, e in self.spots:  # the address is scrolled away, but the preview below it may still be in view
-            if url in urls and url not in shown:
-                try:
-                    box = self._rest_of_message(hwnd, e, area)
-                except Exception:
-                    continue
-                if box:
-                    shown.add(url)
-                    out.append([url, box, e])
-        return [(url, self._clear(hwnd, url, e, box, area)) for url, box, e in out], area
-
-    def _clear(self, hwnd, url, e, box, area):
-        """The box, made wider until the button beside it (see floating.arrange) hides nothing such as the time."""
-        before = self.cleared.get(url)
-        if before and before[0] == (box, area):
-            return before[1]
-        try:
-            wide = self._widened(hwnd, e, box, area)
-        except Exception:  # the message is gone
-            return box
-        if len(self.cleared) > 200:
-            self.cleared.clear()
-        self.cleared[url] = (box, area), wide
-        return wide
-
-    def _widened(self, hwnd, e, box, area):
-        message = self._message_of(e)
-        if not message:
-            return box
-        scale = user32.GetDpiForWindow(wt.HWND(hwnd)) / 96 or 1
-        size, gap, step = round(BUTTON_SIZE * scale), round(BUTTON_GAP * scale), round(6 * scale)
-        left, top, right, bottom = box
-        y = top - 4 if bottom - top > 2 * size else top + (bottom - top - size) // 2
-        y = min(max(y, area[1] + 2), area[3] - size - 2)
-        found, taken = message.FindAllBuildCache(DESCENDANTS, self.is_shown, self.boxes), []
-        for i in range(found.Length):
-            r = found.GetElement(i).CachedBoundingRectangle
-            if r.right - r.left > 3 and r.top < y + size and r.bottom > y:
-                taken.append((r.left, r.right))
-
-        def free(x):
-            return not any(a < x + size + 2 and b > x - 6 for a, b in taken)
-        for x in range(right + 1 + gap, min(right + 200, area[2] - size - 4), step):
-            if free(x):
-                return left, top, x - gap - 1, bottom
-        for x in range(left - gap - size, max(left - 200, area[0] + 4), -step):
-            if free(x):
-                return x + gap + size, top, max(right, area[2] - size), bottom  # no room on the right
-        return box
-
-    def _message_of(self, e):
-        """The element of the whole message that holds e, or None."""
-        walker = self.uia.RawViewWalker
-        for n in range(40):
-            if not e:
-                return None
-            if self._is_message(e) or n == 0 and e.CurrentControlType == LIST_ITEM:  # Telegram: the message itself
-                return e
-            e = walker.GetParentElement(e)
-        return None
-
-    def _rest_of_message(self, hwnd, e, area):
-        """A box on the first visible line of the message that holds the link e, or None."""
-        link = self._box(e)
-        if link[3] < area[1] - 2000 or link[1] > area[3] or link[2] - link[0] < 8:
-            return None
-        message = self._message_of(e)
-        if not message:
-            return None
-        whole = self._box(message)
-        x = min(max(link[0], whole[0], area[0]) + 24, whole[2] - 4)
-        for y in range(max(whole[1], area[1]) + 6, min(whole[3], area[3]) - 40, 24):
-            if user32.GetAncestor(user32.WindowFromPoint(wt.POINT(x, y)), 2) != hwnd:
+            seen = min(card[3], view[3]) - max(card[1], view[1])
+            # one button for an address and its preview, which may write the address of the same reel differently
+            key = url if "story_fbid=" in url else re.split("[/=]", url.rstrip("/"))[-1], whole
+            if key not in cards:
+                cards[key] = seen, card, message, e, view, url
+            elif seen > cards[key][0]:
+                cards[key] = seen, card, message, e, view, cards[key][5]
+        out = []
+        for (_, whole), (seen, card, message, e, view, url) in cards.items():
+            size = round(BUTTON_SIZE * scale)
+            if seen < min(size, (card[3] - card[1]) * 0.8):
                 continue
-            a = self._box(self.uia.ElementFromPoint(self.point(x, y)))
-            # a bar above the messages is not part of this one
-            if a[0] >= whole[0] - 6 and a[1] >= whole[1] - 6 and a[2] <= whole[2] + 6 and a[3] <= whole[3] + 6:
-                return link[0], y, max(link[2], link[0] + 200), y + 32
-        return None
+            try:
+                if self._uncovered(hwnd, card, whole, view, window):
+                    out.append((url, *self._beside(url, card, whole, message, view, area, scale)))
+                    self.anchors.append(e)
+            except Exception:
+                continue
+        return out, area
+
+    def _around(self, e):
+        """The elements around e from the inside out, as (element, type, id, box), up to the page or window, and
+        the position of the message among them (None if there is none)."""
+        chain, at = [], None
+        e = e.BuildUpdatedCache(self.frames)
+        while e and len(chain) < 90:
+            kind, name = e.CachedControlType, e.CachedAutomationId or ""
+            r = e.CachedBoundingRectangle
+            if at is not None and kind == DOCUMENT:
+                break
+            chain.append((e, kind, name, (r.left, r.top, r.right, r.bottom)))
+            if at is None and (kind == ROW or kind == LIST_ITEM and (len(chain) == 1 or name.startswith("chat-messages-"))
+                               or kind == GROUP and _LABEL.match((e.CachedName or "") + " ")):
+                at = len(chain) - 1  # a list item right away is Telegram, where the link is the message itself
+            if at is None and len(chain) > 40:
+                break
+            e = self.uia.RawViewWalker.GetParentElementBuildCache(e, self.frames)
+        return chain, at
 
     @staticmethod
-    def _is_message(e):
-        kind = e.CurrentControlType
-        return (kind == ROW or kind == LIST_ITEM and (e.CurrentAutomationId or "").startswith("chat-messages-")
-                or kind == GROUP and bool(_LABEL.match((e.CurrentName or "") + " ")))
+    def _view(chain, area):
+        """The part of the area in which the message scrolls. chain: what is around it."""
+        top, bottom = area[1], area[3]
+        for _, _, _, b in chain:
+            if b[3] - b[1] >= 120:  # some frames have no height of their own
+                top, bottom = max(top, b[1]), min(bottom, b[3])
+        return area[0], top, area[2], bottom
 
-    def _uncovered(self, hwnd, x, y, box):
-        """Whether the link itself is at this point, not a picture viewer, menu or other window above it."""
-        if user32.GetAncestor(user32.WindowFromPoint(wt.POINT(x, y)), 2) != hwnd:
-            return False
-        a = self._box(self.uia.ElementFromPoint(self.point(x, y)))
-        if a[0] >= box[0] - 6 and a[1] >= box[1] - 6 and a[2] <= box[2] + 6 and a[3] <= box[3] + 6:
-            return True
-        size = (box[2] - box[0]) * (box[3] - box[1])
-        return (a[2] - a[0]) * (a[3] - a[1]) < 4 * size and a[0] <= box[0] and a[2] >= box[2]
+    @staticmethod
+    def _card(chain, whole):
+        """The box of the bubble or preview around a link: the largest part that is not as wide as the chat.
+        chain: from the link to just inside the message."""
+        card = chain[0][3]
+        for _, _, name, b in chain[1:]:
+            if b[2] - b[0] > 0.9 * (whole[2] - whole[0]) or name.startswith("message-"):
+                break  # the second is Discord's frame around everything below the text
+            if b[2] - b[0] >= card[2] - card[0] and b[3] - b[1] >= card[3] - card[1]:
+                card = b
+        return card
+
+    def _telegram_card(self, url, whole, scale):
+        """Telegram only tells the full width of the chat, but its bubbles are at most 430 wide. A day may be
+        written above the bubble."""
+        left, top, right, bottom = whole
+        wide = right - left >= 880 * scale  # then all messages are on the left, with a picture of the sender
+        pad, width = (16 + 48 * (wide or self.group)) * scale, 430 * scale
+        if url in self.mine and not wide:
+            left, right = max(left, right - 16 * scale - width), right - 16 * scale
+        else:
+            left, right = left + pad, min(left + pad + width, right)
+        top = top + 52 * scale if bottom - top > 140 * scale else max(top, bottom - 44 * scale)
+        return round(left), round(top), round(right), round(bottom - 6 * scale)
+
+    def _beside(self, url, card, whole, message, view, area, scale):
+        """(box of the button, whether its words open to the left)"""
+        size, gap = round(BUTTON_SIZE * scale), round(BUTTON_GAP * scale)
+        top, bottom = max(card[1], view[1]), min(card[3], view[3])
+        before = self.beside.get(url)
+        if before and before[0] == (card, whole, top, bottom):
+            return before[1]
+        limits = whole if message else area
+        own = message is not None and limits[2] - card[2] < card[0] - limits[0] \
+            and not (message.CachedAutomationId or "").startswith("chat-messages-")  # Discord: all on the left
+        if card[3] - card[1] < 2 * size:  # a single line: level with its middle
+            first = min(max((card[1] + card[3] - size) // 2, view[1] + 2), view[3] - size - 2)
+            rows = [first]
+        else:
+            rows = [y for y in range(min(top + 2, bottom - size), bottom - size + 1, size + 6)][:4]
+        # what sticks out of the bubble on that side, except lines of text that merely have room for the full width
+        taken = [b for b in (self._things_in(message) if message else ())
+                 if (b[0] < card[0] - 2 if own else b[2] > card[2] + 2) and b[2] - b[0] < 0.8 * (whole[2] - whole[0])]
+        spot = None
+        for y in rows:
+            for step in range(0, 3 * size, 6):
+                x = card[0] - gap - size - step if own else card[2] + gap + step
+                if x < limits[0] or x + size > limits[2]:
+                    break
+                if not any(a < x + size + 2 and b > x - 2 and c < y + size and d > y for a, c, b, d in taken):
+                    spot = x, y
+                    break
+            if spot:
+                break
+        # no room beside it: in its corner
+        x, y = spot or (card[0] + 6 if own else card[2] - size - 6, rows[0])
+        result = (x, y, x + size, y + size), own or x + 200 * scale > area[2]
+        if len(self.beside) > 200:
+            self.beside.clear()
+        self.beside[url] = (card, whole, top, bottom), result
+        return result
+
+    def _things_in(self, message):
+        """The boxes of texts, buttons and pictures in a message."""
+        found, out = message.FindAllBuildCache(DESCENDANTS, self.is_shown, self.boxes), []
+        for i in range(found.Length):
+            try:
+                r = found.GetElement(i).CachedBoundingRectangle
+            except COMError:
+                continue
+            if r.right - r.left > 3 and r.bottom - r.top > 3:
+                out.append((r.left, r.top, r.right, r.bottom))
+        return out
+
+    def _uncovered(self, hwnd, card, whole, view, window):
+        """Whether the message itself can be seen, not a picture viewer, menu or other window above it."""
+        left, top, right, bottom = card[0], max(card[1], view[1]), card[2], min(card[3], view[3])
+        for x, y in (((left + right) // 2, (top + bottom) // 2), (left + 14, top + 10), (right - 14, bottom - 10)):
+            front = user32.WindowFromPoint(wt.POINT(x, y))
+            if user32.GetAncestor(front, 2) != hwnd:
+                if window_pid(front) == kernel32.GetCurrentProcessId():
+                    return True  # our own summary lies there
+                continue
+            a = self._box(self.uia.ElementFromPoint(self.point(x, y)))
+            if a[0] >= whole[0] - 6 and a[1] >= whole[1] - 6 and a[2] <= whole[2] + 6 and a[3] <= whole[3] + 6:
+                return True
+            if a[0] < window[0] - 2 or a[1] < window[1] - 2 or a[2] > window[2] + 2 or a[3] > window[3] + 2:
+                return True  # not something in front: WhatsApp keeps an invisible panel over half of the chat
+            if a[0] <= left and a[2] >= right and a[1] <= top and a[3] >= bottom and \
+                    (a[2] - a[0]) * (a[3] - a[1]) < 0.8 * (window[2] - window[0]) * (window[3] - window[1]):
+                return True  # the space around the message
+        return False
 
     def _elements(self, root):
         """(element, control type, name) of everything below root, in reading order."""
         found = root.FindAllBuildCache(DESCENDANTS, self.all, self.full)
         for i in range(found.Length):
-            e = found.GetElement(i)
-            yield e, e.CachedControlType, str(e.CachedName or "")
+            try:
+                e = found.GetElement(i)
+                kind, name = e.CachedControlType, str(e.CachedName or "")
+            except COMError:  # it went away while the chat was scrolling
+                continue
+            yield e, kind, name
 
     @staticmethod
     def _targets(e, name):
@@ -478,7 +545,7 @@ class Scanner:
                 elif kind == TEXT and len(name) < 40 and read_day(name) and not self._in_message(e):
                     day = read_day(name)
         finish()
-        return newest_last(out)
+        return newest_last(out, None)
 
     def _in_message(self, e):
         """Tells a message that just says "Today" from a day heading."""
@@ -515,7 +582,7 @@ class Scanner:
                 name_above = name.strip()
             elif inside and kind == LINK:
                 out += [Shared(link, "You" if me and sender == me else sender, sent) for link in self._targets(e, name)]
-        return newest_last(out) if any_message else None
+        return newest_last(out, None) if any_message else None
 
     def _messenger(self, page):
         """None if this page has no message list, or is in another language."""
@@ -533,13 +600,13 @@ class Scanner:
                 sender, sent, sure = "", 0, True
             elif kind == LINK:
                 out += [Shared(link, sender, sent, sure) for link in self._targets(e, name)]
-        return newest_last(out) if inside else None
+        return newest_last(out, None) if inside else None
 
     def _telegram(self, root):
         chat = root.FindFirst(DESCENDANTS, self.is_telegram_chat)
         if not chat:
             return []
-        out, links, fields, self.frame = [], [], {}, chat
+        out, links, fields, self.frame, senders = [], [], {}, chat, set()
 
         def finish():
             text = fields.get("time", "")
@@ -547,6 +614,8 @@ class Scanner:
             sent, sure = moment(read_clock(clock), read_day(day.strip() or "today") if at else None)
             sender = fields.get("sender", "").strip()
             out.extend(Shared(link, "You" if sender == "Me" else sender, sent, sure) for link in links)
+            (self.mine.update if sender == "Me" else self.mine.difference_update)(links)
+            senders.add(sender)
             links.clear()
             fields.clear()
         for e, kind, name in self._elements(chat):
@@ -560,14 +629,15 @@ class Scanner:
                     fields[name.lower()] = value
                 links += [x for x in core.extract_links(value) if x not in links]
         finish()
-        return newest_last(out)
+        self.group = len(senders - {"Me", ""}) > 1
+        return newest_last(out, None)
 
 
 class ChatWatcher(threading.Thread):
     """Calls on_chat(hwnd, name, links) while a chat is in front, on_chat(0, "", []) otherwise, and
     on_places(places, area) whenever the links move, appear or disappear (see Scanner.places)."""
 
-    def __init__(self, on_chat, interval=1.5, on_places=None):
+    def __init__(self, on_chat, interval=1.0, on_places=None):
         super().__init__(daemon=True)
         self.on_chat, self.interval, self.on_places = on_chat, interval, on_places
         self.stop, self.paused, self.marking, self.failed = threading.Event(), False, True, set()
@@ -579,8 +649,9 @@ class ChatWatcher(threading.Thread):
             logging.exception("Chat reading is not available")
             return
         self.at, self.urls, self.shown, self.still = 0, set(), None, None
-        self.gliding, due, earliest = 0, 0, 0
-        while not self.stop.wait(0.12):
+        self.gliding, self.missed, due, earliest = 0, False, 0, 0
+        since = again = 0  # when this window came to the front, and when to look for places again
+        while not self.stop.wait(0.05 if self.gliding or self.shown and self.shown[0] else 0.12):
             now, hwnd = time.monotonic(), user32.GetForegroundWindow()
             if hwnd and window_pid(hwnd) == kernel32.GetCurrentProcessId():  # our own card: the chat is behind it
                 hwnd = self.at if user32.IsWindowVisible(wt.HWND(self.at)) and not user32.IsIconic(
@@ -592,7 +663,7 @@ class ChatWatcher(threading.Thread):
             if hwnd != self.at:
                 self._show([])
                 self.at, self.still, self.urls, self.gliding = hwnd, None, set(), 0
-                due = min(due, max(now + 0.2, earliest))
+                due, since, again = now + 0.15, now, now + 0.5
             if now >= due:
                 self._scan(hwnd)
                 took = time.monotonic() - now
@@ -601,6 +672,9 @@ class ChatWatcher(threading.Thread):
             elif self.urls and self.marking and self.on_places:
                 if self._follow(hwnd):  # it was scrolled, so other links may be on screen now
                     due = min(due, max(now + 0.3, earliest))
+                elif now >= again and now - since < 3 and not self.gliding and not (self.shown and self.shown[0]):
+                    again = now + 0.3  # a window that just came to the front may not be drawn yet
+                    self._look(hwnd)
             elif not self.marking:
                 self._show([])
 
@@ -612,15 +686,22 @@ class ChatWatcher(threading.Thread):
                 self.failed.add(type(e))
                 logging.info("A chat window could not be read: %r", e)
             return
-        self.urls = {s.url for s in hit[1]} if hit else set()
+        self.urls = self.scanner.found
         self.on_chat(hwnd, *hit) if hit else self.on_chat(0, "", [])
         if self.on_places and self.marking and not self.gliding:
             self._look(hwnd)
 
     def _look(self, hwnd):
         try:
-            self.still = self.scanner.moved(hwnd, None)[0]
-            self._show(*self.scanner.places(hwnd, self.urls))
+            places, area = self.scanner.places(hwnd, self.urls)
+            still = self.scanner.moved(hwnd, None)[0]
+            shown = self.shown[0] if self.shown and still == self.still else []
+            gone = [p for p in shown if p[0] not in {q[0] for q in places}]
+            if gone and not self.missed:  # nothing moved: look once more before a button goes, so none flickers
+                self.missed = True
+                return
+            self.missed, self.still = False, still
+            self._show(places, area)
         except Exception:
             self._show([])
 
@@ -634,7 +715,7 @@ class ChatWatcher(threading.Thread):
             return True
         if moving:
             self._show([])
-            self.gliding = 3  # quiet looks to wait for; smooth scrolling pauses in between
+            self.gliding = 4  # quiet looks to wait for; smooth scrolling pauses in between
         elif self.gliding:
             self.gliding -= 1
             if not self.gliding:

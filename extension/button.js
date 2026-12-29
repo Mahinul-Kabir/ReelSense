@@ -33,7 +33,13 @@
   const css = new CSSStyleSheet();
   css.replaceSync(`
     * { box-sizing: border-box; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; }
-    .spot { position: fixed; display: flex; align-items: flex-start; gap: 8px; }
+    .spot { position: fixed; display: flex; align-items: flex-start; gap: 8px; transition: opacity .14s ease-out, visibility .14s; }
+    .spot.away { opacity: 0; visibility: hidden; }
+    .spot.left { flex-direction: row-reverse; }
+    .chat .go { height: 32px; min-width: 32px; padding: 3px; }
+    .chat .logo { width: 24px; height: 24px; }
+    .chat .logo::after { border-width: 5px 0 5px 8px; }
+    .chat .go.busy .logo::after { width: 17px; height: 17px; border-width: 0; }
     .go { height: 40px; min-width: 40px; padding: 5px; border-radius: 20px; border: 1px solid #ffffff33; cursor: pointer;
       background: #1b1e24e6; color: #eef1f5; display: flex; align-items: center; font-size: 13px; font-weight: 600;
       box-shadow: 0 2px 10px #0006; flex: none; }
@@ -64,8 +70,8 @@
   const BUSY = ["queued", "downloading", "summarizing"];
   const spots = new Map(); // reel address -> its button
 
-  function spotFor(url) {
-    const s = { url, box: make("div", "spot"), go: make("button", "go"), words: make("span", "words", "Summarize"), asked: 0, open: false, state: {} };
+  function spotFor(url) { // starts invisible, so that it fades in
+    const s = { url, box: make("div", "spot away"), go: make("button", "go"), words: make("span", "words", "Summarize"), asked: 0, open: false, state: {} };
     s.go.type = "button";
     s.go.setAttribute("aria-label", "ReelSense: Summarize");
     s.go.append(make("span", "logo"), s.words);
@@ -161,22 +167,41 @@
     return false;
   }
 
+  // The frame around a line of text in a chat: the largest one that is not as wide as the chat.
+  function bubble(e) {
+    let r = e.getBoundingClientRect(), frame = e;
+    const message = r.height < 100 && e.closest('[aria-label^="At "], [role=row]');
+    if (!message) return e;
+    const wide = message.getBoundingClientRect().width * 0.9;
+    for (let p = e.parentElement; p && p !== message; p = p.parentElement) {
+      const b = p.getBoundingClientRect();
+      if (b.width > wide) break;
+      if (b.width >= r.width && b.height >= r.height) { r = b; frame = p; }
+    }
+    return frame;
+  }
+
   // Reels in an open chat, which page.js marks. A chat scrolls inside its own frame, so cut off what sticks out.
   function chatReels() {
-    const out = new Map();
+    const out = new Map(), count = {};
     for (const e of document.querySelectorAll("[data-reelsense]")) {
-      const whole = e.getBoundingClientRect();
+      const frame = bubble(e), whole = frame.getBoundingClientRect();
       let { left, top, right, bottom } = whole;
       if (!whole.width || !whole.height || bottom < 0 || top > innerHeight) continue;
-      for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      let chat = { left: 0, right: innerWidth };
+      for (let p = frame.parentElement; p && p !== document.body; p = p.parentElement) {
         if (getComputedStyle(p).overflowY === "visible") continue;
         const b = p.getBoundingClientRect();
+        if (!chat.found && p.scrollHeight > p.clientHeight + 1 && b.height > 150) chat = { left: b.left, right: b.left + p.clientWidth, found: true };
         left = Math.max(left, b.left); top = Math.max(top, b.top);
         right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom);
       }
       const small = whole.height < 100;
       if (right - left < 20 || bottom - Math.max(top, 0) < (small ? whole.height * 0.7 : 60)) continue;
-      out.set(e.dataset.reelsense, { left, top, right, bottom, width: right - left, height: bottom - top, video: e, small });
+      const url = e.dataset.reelsense, n = count[url] = (count[url] || 0) + 1; // the same reel can be there twice
+      const own = chat.right - whole.right < whole.left - chat.left;
+      const room = own ? whole.left - chat.left >= 44 : chat.right - whole.right >= 44;
+      out.set(n > 1 ? `${url} ${n}` : url, { url, own, room, left, top, right, bottom, width: right - left, height: bottom - top, video: frame, small });
     }
     return out;
   }
@@ -204,9 +229,11 @@
   function place() {
     frame = 0;
     const now = on && !document.fullscreenElement ? reels() : new Map();
-    for (const [url, r] of now) {
-      let s = spots.get(url);
-      if (!s) spots.set(url, s = spotFor(url));
+    let fresh = false;
+    for (const [key, r] of now) {
+      let s = spots.get(key);
+      if (!s) { spots.set(key, s = spotFor(r.url || key)); fresh = true; }
+      if (r.own !== undefined) { beside(s, r); continue; }
       const wide = s.panel ? 330 : 60;
       const x = Math.max(8, Math.min(r.small ? r.right + 8 : r.left + 10, innerWidth - wide));
       const down = r.small ? r.height / 2 - 20 : Math.min(r.height * 0.22, 130);
@@ -216,10 +243,30 @@
       s.hidden = covered(r.video, r, x, y);
     }
     for (const [url, s] of spots) {
-      s.box.style.display = now.has(url) && !s.hidden ? "" : "none";
+      s.box.classList.toggle("away", !now.has(url) || !!s.hidden || !s.placed);
+      if (now.has(url)) s.placed = true;
       if (!now.has(url) && !s.asked && spots.size > 20) { s.box.remove(); spots.delete(url); }
     }
     if (now.size && !layer.isConnected) document.documentElement.append(layer);
+    if (fresh) soon();
+  }
+
+  // In a chat the button sits just outside the message, level with its top, on the side that is empty.
+  function beside(s, r) {
+    s.box.classList.add("chat");
+    s.box.classList.toggle("left", r.own);
+    const size = 32, y0 = Math.max(r.top, 0), last = r.bottom - size;
+    let y = r.small ? r.top + (r.height - size) / 2 : Math.min(y0 + 2, last);
+    s.hidden = covered(r.video, r, r.own ? r.left + 4 : r.right - 40, Math.min(y, last));
+    if (s.panel) y = Math.max(8, Math.min(y, innerHeight - 330));
+    s.box.style.top = y + "px";
+    if (r.own) {
+      s.box.style.left = "auto";
+      s.box.style.right = document.documentElement.clientWidth - (r.room ? r.left - 8 : r.left + 6 + size) + "px";
+    } else {
+      s.box.style.right = "auto";
+      s.box.style.left = (r.room ? r.right + 8 : r.right - size - 6) + "px";
+    }
   }
   const soon = () => { frame ||= requestAnimationFrame(place); };
 
@@ -239,7 +286,7 @@
       return;
     }
     if (document.visibilityState !== "visible") return;
-    if (Date.now() - checked > (on ? 30000 : 5000) && document.querySelector("video, [data-reelsense]")) check();
+    if (Date.now() - checked > (on ? 10000 : 4000) && document.querySelector("video, [data-reelsense]")) check();
     soon();
   }, 400);
   addEventListener("scroll", soon, true);

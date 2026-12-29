@@ -1,12 +1,12 @@
 """The small button next to a reel link in a chat app, and the bubble with its summary."""
 from PySide6.QtCore import QEasingCurve, QRect, QRectF, Qt, QTimer, QVariantAnimation, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
-from chat_reader import BUTTON_GAP, BUTTON_SIZE
+from chat_reader import BUTTON_SIZE
 from widgets import CLOSE, DARK, GREEN, LIGHT, Floating, icon_button, is_dark, label, paint_logo, style
 
-SIZE, GAP, WIDE = BUTTON_SIZE, BUTTON_GAP, 200
+SIZE, WIDE = BUTTON_SIZE, 200
 COLOUR = {"Watch": "yes", "Maybe": "mid", "Skip": "no"}
 BUSY = ("queued", "downloading", "summarizing")
 
@@ -29,14 +29,37 @@ class ReelButton(Floating):
         self.grow.setEasingCurve(QEasingCurve.OutCubic)
         self.grow.valueChanged.connect(self._grown)
         self.spin = QTimer(self, interval=40, timeout=self._spin)
+        self.wanted, self.shade = False, 0.0  # shade: 0 invisible, 1 fully there
+        self.fade = QVariantAnimation(self)
+        self.fade.valueChanged.connect(self._faded)
+        self.fade.finished.connect(lambda: self.wanted or QWidget.hide(self))
         self.setAccessibleName("ReelSense: Summarize")
 
     def put(self, spot, leftwards):
         """spot: where the round part goes. leftwards: the words open to the left, as the right has no room."""
         self.spot, self.leftwards = QRect(spot), leftwards
         self._grown(self.wide)
-        if not self.isVisible():
+        if not self.wanted:
+            self.wanted = True
             self.show()
+            self._fade_to(1.0, 140)
+
+    def leave(self):
+        if self.wanted:
+            self.wanted = self.over = False
+            self._resize()
+            self._fade_to(0.0, 90)
+
+    def _fade_to(self, shade, ms):
+        self.fade.stop()
+        self.fade.setStartValue(self.shade)
+        self.fade.setEndValue(shade)
+        self.fade.setDuration(ms)
+        self.fade.start()
+
+    def _faded(self, shade):
+        self.shade = shade
+        self.update()
 
     def set_state(self, state):
         if state == self.state:
@@ -79,11 +102,12 @@ class ReelButton(Floating):
         self._resize()
 
     def mouseReleaseEvent(self, e):
-        if e.button() == Qt.LeftButton and self.rect().contains(e.position().toPoint()):
+        if self.wanted and e.button() == Qt.LeftButton and self.rect().contains(e.position().toPoint()):
             self.clicked.emit()
 
     def paintEvent(self, _):
         c, p = DARK if is_dark() else LIGHT, QPainter(self)
+        p.setOpacity(self.shade)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(QPen(QColor(c["line"]), 1))
         p.setBrush(QColor(c["soft"] if self.over else c["bg"]))
@@ -162,21 +186,14 @@ class Bubble(Floating):
 
 
 def arrange(places, area):
-    """Where the buttons go: [(url, QRect, opens leftwards)]. places: [(url, QRect of the link)] on screen."""
+    """Where the buttons go: [(url, QRect, opens leftwards)], without two on top of each other.
+    places: the same, as wished for."""
     out = []
-    for url, r in sorted(places, key=lambda p: p[1].top()):
-        x, leftwards = r.right() + 1 + GAP, False
-        if x + SIZE + 4 > area.right():
-            x, leftwards = r.left() - GAP - SIZE, True
-            if x < area.left() + 4:  # the link takes the full width: sit on its corner
-                x = min(r.right(), area.right() - 8) - SIZE - 4
-        elif x + WIDE > area.right():
-            leftwards = True
-        y = r.top() + (-4 if r.height() > 2 * SIZE else (r.height() - SIZE) // 2)
-        y = min(max(y, area.top() + 2), area.bottom() - SIZE - 2)
+    for url, r, leftwards in sorted(places, key=lambda p: p[1].top()):
+        y = r.top()
         for _, other, _ in out:  # links right below each other
-            if abs(other.left() - x) < SIZE and other.top() - SIZE < y < other.bottom() + 3:
+            if abs(other.left() - r.left()) < SIZE and other.top() - SIZE < y < other.bottom() + 3:
                 y = other.bottom() + 3
         if y + SIZE <= area.bottom():
-            out.append((url, QRect(x, y, SIZE, SIZE), leftwards))
+            out.append((url, QRect(r.left(), y, SIZE, SIZE), leftwards))
     return out
