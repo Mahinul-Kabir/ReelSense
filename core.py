@@ -26,7 +26,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 NAME = "ReelSense"  # of the folders and registry entries, and to notice a copy that is already running
-VERSION = "3.6"
+VERSION = "3.7"
 REPO = "Mahinul-Kabir/ReelSense"  # where new versions are published
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / NAME
@@ -267,13 +267,22 @@ def is_youtube(url):
 _loading = threading.RLock()
 
 
+def _version_in(folder):
+    return re.search(r"__version__ = '([\d.]+)'", (folder / "yt_dlp" / "version.py").read_text("utf-8"))[1]
+
+
+def _own_downloader(folder):
+    """The folder with the yt-dlp that came with the app."""
+    own = importlib.machinery.PathFinder.find_spec("yt_dlp", [p for p in sys.path if p != str(folder)])
+    return Path(own.origin).parent.parent
+
+
 def _is_newer(folder):
     """Whether the yt-dlp in this folder is newer than the one that came with the app."""
-    def version(file):
-        return tuple(map(int, re.search(r"__version__ = '([\d.]+)'", Path(file).read_text("utf-8"))[1].split(".")))
+    def version(place):
+        return tuple(map(int, _version_in(place).split(".")))
     try:
-        own = importlib.machinery.PathFinder.find_spec("yt_dlp", [p for p in sys.path if p != str(folder)])
-        return version(folder / "yt_dlp" / "version.py") > version(Path(own.origin).parent / "version.py")
+        return version(folder) > version(_own_downloader(folder))
     except (OSError, TypeError, ValueError, AttributeError):
         return False
 
@@ -367,6 +376,15 @@ def run_update(file, wanted):
 
 def downloader_version():
     return _downloader().version.__version__
+
+
+def downloader_on_disk():
+    """The version that will be used, without loading it: that takes 20 MB, and is only needed for a new reel."""
+    newer = DATA / "downloader"
+    try:
+        return _version_in(newer if _is_newer(newer) else _own_downloader(newer))
+    except (OSError, TypeError, AttributeError):
+        return downloader_version()
 
 
 def update_downloader():

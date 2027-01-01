@@ -633,6 +633,23 @@ class Scanner:
         return newest_last(out, None)
 
 
+class _LastInput(ctypes.Structure):
+    _fields_ = [("size", wt.UINT), ("tick", wt.DWORD)]
+
+
+def last_input():
+    """When a key or the mouse was last used, as a number that only changes with every use."""
+    info = _LastInput(ctypes.sizeof(_LastInput))
+    user32.GetLastInputInfo(ctypes.byref(info))
+    return info.tick
+
+
+def title(hwnd):
+    text = ctypes.create_unicode_buffer(200)
+    user32.GetWindowTextW(wt.HWND(hwnd), text, 200)
+    return text.value
+
+
 class ChatWatcher(threading.Thread):
     """Calls on_chat(hwnd, name, links) while a chat is in front, on_chat(0, "", []) otherwise, and
     on_places(places, area) whenever the links move, appear or disappear (see Scanner.places)."""
@@ -649,9 +666,14 @@ class ChatWatcher(threading.Thread):
             logging.exception("Chat reading is not available")
             return
         self.at, self.urls, self.shown, self.still = 0, set(), None, None
+        self.chatting = True  # whether the window in front has a chat
         self.gliding, self.missed, due, earliest = 0, False, 0, 0
         since = again = 0  # when this window came to the front, and when to look for places again
-        while not self.stop.wait(0.05 if self.gliding or self.shown and self.shown[0] else 0.12):
+        seen, quiet, used, used_at = None, 0, 0, 0  # the last reading, how often nothing changed, the last input
+        while not self.stop.wait(0.05 if self.gliding or self.shown and self.shown[0]
+                                 and time.monotonic() - used_at < 2 else 0.12):
+            if used != (used := last_input()):
+                used_at = time.monotonic()
             now, hwnd = time.monotonic(), user32.GetForegroundWindow()
             if hwnd and window_pid(hwnd) == kernel32.GetCurrentProcessId():  # our own card: the chat is behind it
                 hwnd = self.at if user32.IsWindowVisible(wt.HWND(self.at)) and not user32.IsIconic(
@@ -663,11 +685,19 @@ class ChatWatcher(threading.Thread):
             if hwnd != self.at:
                 self._show([])
                 self.at, self.still, self.urls, self.gliding = hwnd, None, set(), 0
-                due, since, again = now + 0.15, now, now + 0.5
+                due, since, again, seen, quiet = now + 0.15, now, now + 0.5, None, 0
+            if quiet and (title(hwnd) != seen[0] or self.chatting and used != seen[1]):
+                quiet, due = 0, min(due, max(now + 0.1, earliest))  # something may have happened: look soon
             if now >= due:
-                self._scan(hwnd)
+                before, seen = seen, (title(hwnd), used)
+                old = self.urls
+                read = self._scan(hwnd)
                 took = time.monotonic() - now
-                due = time.monotonic() + max(self.interval, took * 8)  # go easy on slow, busy windows
+                # Read less often while nobody does anything in the chat, or in a window without one
+                same = (read and before and before[0] == seen[0] and old == self.urls
+                        and (not self.chatting or before[1] == used))
+                quiet = min(quiet + 1, 2) if same else 0
+                due = time.monotonic() + max(self.interval * (1 + quiet), took * 8)  # go easy on slow, busy windows
                 earliest = time.monotonic() + took * 8
             elif self.urls and self.marking and self.on_places:
                 if self._follow(hwnd):  # it was scrolled, so other links may be on screen now
@@ -685,11 +715,12 @@ class ChatWatcher(threading.Thread):
             if type(e) not in self.failed:  # worth knowing, but not every second
                 self.failed.add(type(e))
                 logging.info("A chat window could not be read: %r", e)
-            return
-        self.urls = self.scanner.found
+            return False
+        self.urls, self.chatting = self.scanner.found, hit is not None
         self.on_chat(hwnd, *hit) if hit else self.on_chat(0, "", [])
         if self.on_places and self.marking and not self.gliding:
             self._look(hwnd)
+        return True
 
     def _look(self, hwnd):
         try:

@@ -102,6 +102,7 @@ class App(QObject):
         self.keys_result.connect(self._keys_result)
         self.edge_since, self.near_since, self.screen_name = None, None, ""
         self.area, self.full, self.spot = QRect(), False, QRect()
+        self.pointed, self.pointed_at = None, 0  # where the pointer is, and since when
         self.pointer = QTimer(self, interval=16, timeout=self.track)
         self.pointer.setTimerType(Qt.PreciseTimer)
         self.from_extension = {}  # chat name -> (time, links)
@@ -244,7 +245,7 @@ class App(QObject):
 
     def _load_downloader(self):
         try:
-            self.downloader = core.downloader_version()
+            self.downloader = core.downloader_on_disk()
         except Exception:
             logging.exception("The downloader did not load")
             self.downloader = "has a problem"
@@ -915,13 +916,17 @@ class App(QObject):
         if self.tab.dragging:
             return
         cursor, now = cursor or QCursor.pos(), time.monotonic()
+        if cursor != self.pointed:
+            self.pointed, self.pointed_at = cursor, now
         pressed = chat_reader.user32.GetAsyncKeyState(1) & 0x8000  # e.g. dragging a scroll bar
         # Peek: the closer the pointer is to the tab, the more of it shows (up to 5 px).
         dx = self.area.right() - cursor.x()
         dy = max(self.spot.top() - cursor.y(), cursor.y() - self.spot.bottom(), 0)
         near = 1 - math.hypot(dx, dy) / 130
-        # far from the edge there is nothing to animate, so look less often to save power
-        self.pointer.setInterval(16 if dx < 500 or self.tab.out else 80)
+        # far from the edge, or with a pointer that rests, there is nothing to animate: look less often to save power
+        every = 16 if self.tab.out or dx < 500 and now - self.pointed_at < 2 else 80
+        if self.pointer.interval() != every:
+            self.pointer.setInterval(every)
         if near <= 0 or dx < -1 or self.open or self.full or (pressed and not self.tab.out):
             self.near_since, rest = None, 0.0
         else:
